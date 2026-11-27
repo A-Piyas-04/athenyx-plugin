@@ -1,0 +1,5 @@
+description = "Athenyx review board: an evidence-checked review of this codebase, written as an HTML report."
+prompt = """
+Activate the `athenyx` skill and follow its instructions exactly for this request.
+The request (mode first: health, changes, ask "…", proposal "…", issue "…", release, recheck, decide, status, list): {{args}}
+"""

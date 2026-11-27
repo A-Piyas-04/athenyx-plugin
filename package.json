@@ -1,0 +1,45 @@
+{
+  "name": "athenyx",
+  "version": "1.0.0",
+  "description": "An evidence-checked AI engineering review board for your codebase: up to nine specialist lenses, quotes verified against your files, fix options, a decision ledger and an advisory release verdict — written as an HTML report. No API keys.",
+  "type": "module",
+  "bin": {
+    "athenyx": "skills/athenyx/scripts/athenyx.mjs"
+  },
+  "files": [
+    "skills/",
+    ".claude-plugin/",
+    ".antigravity-plugin/",
+    "plugin.json",
+    "gemini-extension.json",
+    "commands/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "assets/"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "keywords": [
+    "code-review",
+    "review",
+    "security",
+    "architecture",
+    "testing",
+    "quality",
+    "agent-skills",
+    "html-report"
+  ],
+  "author": "A-Piyas-04",
+  "license": "MIT",
+  "homepage": "https://github.com/A-Piyas-04/athenyx-plugin",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/A-Piyas-04/athenyx-plugin.git"
+  },
+  "bugs": "https://github.com/A-Piyas-04/athenyx-plugin/issues"
+}

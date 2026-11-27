@@ -1,0 +1,4 @@
+node_modules/
+.athenyx/
+athenyx-reports/
+*.tgz

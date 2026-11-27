@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "athenyx",
+  "displayName": "Athenyx",
+  "version": "1.0.0",
+  "description": "An evidence-checked AI engineering review board for your codebase: up to nine specialist lenses, quotes verified against your files, fix options, a decision ledger and an advisory release verdict — written as an HTML report. No API keys.",
+  "author": {
+    "name": "A-Piyas-04",
+    "url": "https://github.com/A-Piyas-04"
+  },
+  "homepage": "https://github.com/A-Piyas-04/athenyx-plugin",
+  "repository": "https://github.com/A-Piyas-04/athenyx-plugin",
+  "license": "MIT",
+  "keywords": [
+    "code-review",
+    "review",
+    "security",
+    "architecture",
+    "testing",
+    "quality",
+    "agent-skills",
+    "html-report"
+  ],
+  "suggestedPrompts": [
+    "/athenyx",
+    "/athenyx release",
+    "/athenyx ask \"Is authorization consistent?\""
+  ],
+  "logo": "./assets/icon.png"
+}
