@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="1000" height="340" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="1" y="1" width="998" height="338" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="30" y="42" font-size="21" font-weight="700" fill="#111827">Release Gate: the AI suggests, fixed rules have the last word</text>
+  <text x="30" y="66" font-size="13" fill="#6b7280">The rules can only make the verdict stricter, never kinder. Checked from top to bottom.</text>
+
+  <rect x="30" y="90" width="300" height="180" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="180" y="126" text-anchor="middle" font-size="22" font-weight="800" fill="#991b1b">NO-GO</text>
+  <text x="50" y="162" font-size="14" fill="#7f1d1d">Forced when there is…</text>
+  <text x="50" y="188" font-size="14" fill="#7f1d1d">• any open CRITICAL finding, or</text>
+  <text x="50" y="212" font-size="14" fill="#7f1d1d">• an open HIGH finding that is a</text>
+  <text x="62" y="232" font-size="14" fill="#7f1d1d">proven defect</text>
+
+  <rect x="350" y="90" width="300" height="180" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="500" y="126" text-anchor="middle" font-size="22" font-weight="800" fill="#92400e">CONDITIONAL GO</text>
+  <text x="370" y="162" font-size="14" fill="#78350f">The best you can get when…</text>
+  <text x="370" y="188" font-size="14" fill="#78350f">• any HIGH finding is still open, or</text>
+  <text x="370" y="212" font-size="14" fill="#78350f">• the project has no automated</text>
+  <text x="382" y="232" font-size="14" fill="#78350f">tests at all</text>
+
+  <rect x="670" y="90" width="300" height="180" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="820" y="126" text-anchor="middle" font-size="22" font-weight="800" fill="#166534">GO</text>
+  <text x="690" y="162" font-size="14" fill="#14532d">Only possible when…</text>
+  <text x="690" y="188" font-size="14" fill="#14532d">• none of the rules on the left</text>
+  <text x="702" y="208" font-size="14" fill="#14532d">apply, and</text>
+  <text x="690" y="232" font-size="14" fill="#14532d">• the AI itself also says GO</text>
+
+  <text x="500" y="305" text-anchor="middle" font-size="14" fill="#374151">Example: the AI says “GO”, but one CRITICAL finding is open → the report shows <tspan font-weight="700" fill="#991b1b">NO-GO</tspan>.</text>
+  <text x="500" y="326" text-anchor="middle" font-size="12" fill="#6b7280">Always advisory. You decide whether to ship.</text>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" width="1000" height="540" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="538" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="30" y="42" font-size="21" font-weight="700" fill="#111827">What is inside the athenyx-plugin folder</text>
+
+  <text x="30" y="85" font-size="14" font-weight="700" fill="#6b7280">LABELS FOR EACH AI TOOL</text>
+  <text x="30" y="103" font-size="12" fill="#6b7280">tiny files that say “the product is over there →”</text>
+  <g font-size="13">
+    <rect x="30" y="118" width="270" height="44" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="44" y="137" font-weight="700" fill="#111827">.claude-plugin/</text><text x="44" y="154" fill="#4b5563">Claude Code store listing</text>
+    <rect x="30" y="172" width="270" height="44" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="44" y="191" font-weight="700" fill="#111827">plugin.json</text><text x="44" y="208" fill="#4b5563">open plugin format (Copilot, Cursor…)</text>
+    <rect x="30" y="226" width="270" height="44" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="44" y="245" font-weight="700" fill="#111827">.antigravity-plugin/</text><text x="44" y="262" fill="#4b5563">Google Antigravity</text>
+    <rect x="30" y="280" width="270" height="44" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="44" y="299" font-weight="700" fill="#111827">gemini-extension.json · commands/</text><text x="44" y="316" fill="#4b5563">Gemini CLI and its /athenyx command</text>
+    <rect x="30" y="334" width="270" height="44" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="44" y="353" font-weight="700" fill="#111827">package.json</text><text x="44" y="370" fill="#4b5563">npm, so “npx athenyx install” works</text>
+  </g>
+  <g stroke="#9ca3af" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M300,140 C320,140 320,250 338,250"/>
+    <path d="M300,194 C320,194 320,255 338,255"/>
+    <path d="M300,248 L338,260"/>
+    <path d="M300,302 C320,302 320,265 338,265"/>
+    <path d="M300,356 C320,356 320,270 338,270"/>
+  </g>
+
+  <rect x="340" y="70" width="420" height="440" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="360" y="100" font-size="16" font-weight="700" fill="#1e3a8a">skills/athenyx/ — the real product</text>
+  <text x="360" y="120" font-size="12" fill="#1e40af">an “Agent Skill”: an instruction sheet + a small program</text>
+  <g font-size="13">
+    <rect x="360" y="135" width="380" height="80" rx="10" fill="#ffffff" stroke="#7c3aed"/>
+    <text x="376" y="158" font-size="15" font-weight="700" fill="#4c1d95">SKILL.md</text>
+    <text x="376" y="180" fill="#374151">The instruction sheet the AI reads: which command</text>
+    <text x="376" y="198" fill="#374151">to run, what to read, what to write, what not to do.</text>
+    <rect x="360" y="225" width="380" height="98" rx="10" fill="#ffffff" stroke="#2563eb"/>
+    <text x="376" y="248" font-size="15" font-weight="700" fill="#1e3a8a">scripts/  (athenyx.mjs + lib/)</text>
+    <text x="376" y="270" fill="#374151">A small Node.js program with no dependencies.</text>
+    <text x="376" y="288" fill="#374151">scan → picks what to read · build → checks quotes,</text>
+    <text x="376" y="306" fill="#374151">writes the report · plus ledger, decide, install…</text>
+    <rect x="360" y="333" width="380" height="62" rx="10" fill="#ffffff" stroke="#16a34a"/>
+    <text x="376" y="356" font-size="15" font-weight="700" fill="#14532d">assets/</text>
+    <text x="376" y="378" fill="#374151">The HTML report template and the list-of-reports page.</text>
+    <rect x="360" y="405" width="380" height="88" rx="10" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="376" y="428" font-size="15" font-weight="700" fill="#111827">references/  · agents/openai.yaml</text>
+    <text x="376" y="450" fill="#374151">Extra notes the AI may open if unsure (specialists,</text>
+    <text x="376" y="468" fill="#374151">file format, modes) and a Codex label that stops it</text>
+    <text x="376" y="486" fill="#374151">from starting on its own.</text>
+  </g>
+
+  <text x="790" y="85" font-size="14" font-weight="700" fill="#6b7280">FOR THE BUILDERS</text>
+  <g font-size="13">
+    <rect x="790" y="100" width="180" height="120" rx="8" fill="#fefce8" stroke="#ca8a04"/>
+    <text x="804" y="122" font-weight="700" fill="#713f12">test/</text>
+    <text x="804" y="142" fill="#4b5563">fixture/ = a small fake</text>
+    <text x="804" y="160" fill="#4b5563">bill-splitting app with</text>
+    <text x="804" y="178" fill="#4b5563">bugs planted on purpose.</text>
+    <text x="804" y="196" fill="#4b5563">run.mjs tests against it.</text>
+    <rect x="790" y="232" width="180" height="62" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="804" y="254" font-weight="700" fill="#111827">.github/workflows/</text>
+    <text x="804" y="274" fill="#4b5563">runs tests on each push</text>
+    <rect x="790" y="306" width="180" height="62" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="804" y="328" font-weight="700" fill="#111827">docs/</text>
+    <text x="804" y="348" fill="#4b5563">screenshots, diagrams</text>
+    <rect x="790" y="380" width="180" height="62" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+    <text x="804" y="402" font-weight="700" fill="#111827">README · CHANGELOG</text>
+    <text x="804" y="422" fill="#4b5563">LICENSE (MIT)</text>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="1" y="1" width="998" height="398" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="30" y="42" font-size="21" font-weight="700" fill="#111827">Step ① Scan: from “the whole project” to “a short reading list”</text>
+  <text x="30" y="66" font-size="13" fill="#6b7280">Real numbers from the sample app in test/fixture, standard depth. No AI is used for any of this.</text>
+
+  <rect x="50" y="90" width="900" height="46" rx="10" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="500" y="119" text-anchor="middle" font-size="15" fill="#111827"><tspan font-weight="700">23 files</tspan> in the project</text>
+
+  <rect x="120" y="146" width="760" height="46" rx="10" fill="#e0e7ff" stroke="#6366f1"/>
+  <text x="500" y="175" text-anchor="middle" font-size="15" fill="#1e1b4b"><tspan font-weight="700">22 readable</tspan> — secret files, images, node_modules, lock files are skipped</text>
+
+  <rect x="190" y="202" width="620" height="46" rx="10" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="500" y="231" text-anchor="middle" font-size="15" fill="#1e3a8a"><tspan font-weight="700">~40 quick pattern checks</tspan> mark “look here” lines</text>
+
+  <rect x="260" y="258" width="480" height="46" rx="10" fill="#bfdbfe" stroke="#2563eb"/>
+  <text x="500" y="287" text-anchor="middle" font-size="15" fill="#1e3a8a"><tspan font-weight="700">5 of 9 specialists</tspan> get a seat</text>
+
+  <rect x="330" y="314" width="340" height="46" rx="10" fill="#2563eb" stroke="#1d4ed8"/>
+  <text x="500" y="343" text-anchor="middle" font-size="15" fill="#ffffff"><tspan font-weight="700">Reading list:</tspan> 18 files · 556 lines</text>
+
+  <text x="690" y="333" font-size="12" fill="#374151">budget: 900 lines (quick)</text>
+  <text x="690" y="349" font-size="12" fill="#374151">2,200 (standard) · 4,500 (deep)</text>
+</svg>

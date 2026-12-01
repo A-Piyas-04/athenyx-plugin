@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="468" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="30" y="42" font-size="21" font-weight="700" fill="#111827">The “nine specialists” are nine hats, worn by one AI</text>
+  <text x="30" y="66" font-size="13" fill="#6b7280">Each hat is a short checklist: what to look for, and what NOT to complain about. Not nine separate AIs.</text>
+
+  <g font-size="13" text-anchor="middle">
+    <rect x="30" y="86" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="117" y="108" fill="#4c1d95">Architecture</text>
+    <rect x="220" y="86" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="307" y="108" fill="#4c1d95">Security</text>
+    <rect x="410" y="86" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="497" y="108" fill="#4c1d95">Data integrity</text>
+    <rect x="600" y="86" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="687" y="108" fill="#4c1d95">Reliability</text>
+    <rect x="790" y="86" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="877" y="108" fill="#4c1d95">Testing</text>
+    <rect x="30" y="130" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="117" y="152" fill="#4c1d95">Product &amp; UX</text>
+    <rect x="220" y="130" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="307" y="152" fill="#4c1d95">DevOps</text>
+    <rect x="410" y="130" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="497" y="152" fill="#4c1d95">Algorithms</text>
+    <rect x="600" y="130" width="175" height="34" rx="17" fill="#ede9fe" stroke="#7c3aed"/><text x="687" y="152" fill="#4c1d95">Code quality</text>
+    <rect x="790" y="130" width="175" height="34" rx="17" fill="#faf5ff" stroke="#a78bfa" stroke-dasharray="5 4"/><text x="877" y="152" fill="#6d28d9">AI/ML (only if relevant)</text>
+  </g>
+  <g stroke="#c4b5fd" stroke-width="1.5" fill="none">
+    <path d="M117,164 L470,226"/><path d="M307,164 L480,226"/><path d="M497,164 L495,226"/><path d="M687,164 L510,226"/><path d="M877,164 L530,226"/>
+  </g>
+
+  <rect x="330" y="226" width="340" height="74" rx="12" fill="#7c3aed"/>
+  <text x="500" y="257" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">One AI · reads the code once</text>
+  <text x="500" y="280" text-anchor="middle" font-size="13" fill="#ede9fe">wears every seated hat at the same time</text>
+  <line x1="500" y1="300" x2="500" y2="352" stroke="#7c3aed" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="380" y="356" width="240" height="50" rx="10" fill="#f5f3ff" stroke="#7c3aed"/>
+  <text x="500" y="378" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">findings.json</text>
+  <text x="500" y="396" text-anchor="middle" font-size="12" fill="#4c1d95">one list, each finding owned by one hat</text>
+
+  <rect x="30" y="200" width="270" height="200" rx="12" fill="#f9fafb" stroke="#d1d5db"/>
+  <text x="46" y="226" font-size="14" font-weight="700" fill="#111827">Example hat: Security</text>
+  <text x="46" y="252" font-size="13" font-weight="700" fill="#15803d">Looks for</text>
+  <text x="46" y="272" font-size="13" fill="#374151">“Does the code check that this</text>
+  <text x="46" y="290" font-size="13" fill="#374151">user OWNS the thing they are</text>
+  <text x="46" y="308" font-size="13" fill="#374151">changing?” · leaked passwords</text>
+  <text x="46" y="334" font-size="13" font-weight="700" fill="#b91c1c">Does NOT flag</text>
+  <text x="46" y="354" font-size="13" fill="#374151">Theory with no way in for an</text>
+  <text x="46" y="372" font-size="13" fill="#374151">attacker · generic “harden it”</text>
+  <text x="46" y="390" font-size="13" fill="#374151">advice</text>
+
+  <rect x="700" y="200" width="270" height="200" rx="12" fill="#f9fafb" stroke="#d1d5db"/>
+  <text x="716" y="226" font-size="14" font-weight="700" fill="#111827">Who gets a seat?</text>
+  <text x="716" y="252" font-size="13" fill="#374151">Plain code decides, before the AI</text>
+  <text x="716" y="270" font-size="13" fill="#374151">starts, from points:</text>
+  <text x="716" y="294" font-size="13" fill="#374151">• risky lines it found</text>
+  <text x="716" y="314" font-size="13" fill="#374151">• words in your request</text>
+  <text x="716" y="334" font-size="13" fill="#374151">• your tech (database → Data)</text>
+  <text x="716" y="354" font-size="13" fill="#374151">• the mode’s usual seats</text>
+  <text x="716" y="380" font-size="13" fill="#374151">Usually 3–5. --all seats all nine.</text>
+
+  <text x="500" y="448" text-anchor="middle" font-size="12" fill="#6b7280">Why one AI? Reading code is what costs money. Reading it once with nine checklists is far cheaper than nine re-reads.</text>
+</svg>

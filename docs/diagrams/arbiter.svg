@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="478" rx="16" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="30" y="42" font-size="21" font-weight="700" fill="#111827">Step ③ Build: the Evidence Arbiter, a fact-checker made of plain code</text>
+  <text x="30" y="66" font-size="13" fill="#6b7280">A real test run: one honest finding and one made-up finding go in.</text>
+
+  <rect x="30" y="95" width="270" height="140" rx="12" fill="#f9fafb" stroke="#9ca3af"/>
+  <text x="46" y="120" font-size="14" font-weight="700" fill="#111827">Finding A (security)</text>
+  <text x="46" y="142" font-size="13" fill="#374151">“Expense delete has no</text>
+  <text x="46" y="160" font-size="13" fill="#374151">ownership check”</text>
+  <text x="46" y="186" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2937">await db.expense.delete(…)</text>
+  <text x="46" y="210" font-size="13" fill="#6b7280">AI says: line 25</text>
+
+  <rect x="30" y="275" width="270" height="140" rx="12" fill="#f9fafb" stroke="#9ca3af"/>
+  <text x="46" y="300" font-size="14" font-weight="700" fill="#111827">Finding B (data)</text>
+  <text x="46" y="322" font-size="13" fill="#374151">“Made-up claim” — code that</text>
+  <text x="46" y="340" font-size="13" fill="#374151">is not really in the file</text>
+  <text x="46" y="366" font-size="12" font-family="Consolas, Menlo, monospace" fill="#1f2937">const total = amount * 1.07;</text>
+  <text x="46" y="390" font-size="13" fill="#6b7280">AI says: lib/split.ts line 3</text>
+
+  <path d="M300,165 C330,165 330,240 352,240" stroke="#6b7280" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M300,345 C330,345 330,260 352,260" stroke="#6b7280" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+  <rect x="355" y="85" width="320" height="345" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <g font-size="13" fill="#1e3a8a">
+    <text x="373" y="113" font-weight="700">1. Is the file real and allowed?</text>
+    <text x="373" y="132">Inside the project, not a secret file.</text>
+    <text x="373" y="168" font-weight="700">2. Is the quote really in the file?</text>
+    <text x="373" y="187">Look at the cited line → then 10 lines</text>
+    <text x="373" y="205">up or down → then anywhere, but only</text>
+    <text x="373" y="223">if it appears exactly once.</text>
+    <text x="373" y="259" font-weight="700">3. Copy the code from the file itself</text>
+    <text x="373" y="278">The AI’s copy is never used. Passwords</text>
+    <text x="373" y="296">and keys are blanked out.</text>
+    <text x="373" y="332" font-weight="700">4. Apply the house rules</text>
+    <text x="373" y="351">Downgrade over-confident claims, max 4</text>
+    <text x="373" y="369">per specialist, merge duplicates, keep</text>
+    <text x="373" y="387">the top 15, sort by how serious.</text>
+  </g>
+  <line x1="373" y1="146" x2="657" y2="146" stroke="#bfdbfe"/>
+  <line x1="373" y1="237" x2="657" y2="237" stroke="#bfdbfe"/>
+  <line x1="373" y1="310" x2="657" y2="310" stroke="#bfdbfe"/>
+
+  <path d="M675,220 C700,220 700,165 718,165" stroke="#16a34a" stroke-width="2" fill="none" marker-end="url(#g)"/>
+  <path d="M675,280 C700,280 700,345 718,345" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#r)"/>
+
+  <rect x="720" y="95" width="250" height="140" rx="12" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="736" y="122" font-size="16" font-weight="700" fill="#14532d">✓ KEPT as ATX-001</text>
+  <text x="736" y="148" font-size="13" fill="#14532d">The quote was really there —</text>
+  <text x="736" y="166" font-size="13" fill="#14532d">on line 29, not 25. The line</text>
+  <text x="736" y="184" font-size="13" fill="#14532d">number was fixed automatically.</text>
+  <text x="736" y="210" font-size="13" fill="#14532d">Severity HIGH.</text>
+
+  <rect x="720" y="275" width="250" height="140" rx="12" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="736" y="302" font-size="16" font-weight="700" fill="#7f1d1d">✗ DROPPED</text>
+  <text x="736" y="328" font-size="13" fill="#7f1d1d">“quote not found in the file”.</text>
+  <text x="736" y="346" font-size="13" fill="#7f1d1d">The AI gets one chance to fix</text>
+  <text x="736" y="364" font-size="13" fill="#7f1d1d">it. If it can’t, the finding</text>
+  <text x="736" y="382" font-size="13" fill="#7f1d1d">never reaches the report.</text>
+
+  <text x="500" y="462" text-anchor="middle" font-size="13" fill="#6b7280">Result printed by the tool: “Evidence Arbiter: 2 proposed → 1 kept (1 unsupported …)”</text>
+</svg>
