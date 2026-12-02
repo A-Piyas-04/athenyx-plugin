@@ -11,27 +11,58 @@ An independent engineering review board for your codebase, inside the AI coding 
 
 ## Install
 
-Pick one. All three use the same files from this repository.
+**One command.** Run it inside the project you want reviewed — it works the same whether you use Claude Code in the terminal, the VS Code extension or the desktop app:
 
-**Any agent, one command** (the open [skills](https://github.com/vercel-labs/skills) installer, ~80 agents):
+```sh
+npx -y github:A-Piyas-04/athenyx-plugin install claude --project
+```
+
+Then reload your tool and type `/athenyx`. Nothing else to configure: the skill is copied into `.claude/skills/athenyx/` with its CLI path baked in, and it makes no network requests when it runs.
+
+Drop `--project` to install it once for every project (into `~/.claude/skills/athenyx/`) instead. Needs **Node.js 18+**; git is optional (without it, reviews aren't tied to a commit and `changes` is unavailable).
+
+### Claude Code
+
+Two routes to the same review board. The skill route is one command and types shorter; the plugin route can be updated in place.
+
+| | As a skill *(simplest)* | As a plugin |
+|---|---|---|
+| **Install** | `npx -y github:A-Piyas-04/athenyx-plugin install claude --project` | `claude plugin marketplace add A-Piyas-04/athenyx-plugin`<br>`claude plugin install athenyx@athenyx-plugins` |
+| **You type** | `/athenyx` | `/athenyx:athenyx` |
+| **Installs to** | `.claude/skills/athenyx/`, or `~/.claude/skills/` without `--project` | Claude Code's own plugin storage |
+| **Update** | re-run the install command | `claude plugin update athenyx@athenyx-plugins` |
+| **Remove** | delete the folder | `claude plugin uninstall athenyx@athenyx-plugins` |
+
+The marketplace in this repo is named `athenyx-plugins`, which is why the plugin is `athenyx@athenyx-plugins`. On Claude Code 2.1.292 and later you can collapse the two plugin commands into one: `claude plugin install athenyx --marketplace A-Piyas-04/athenyx-plugin`.
+
+**Where to run them.** The CLI, the VS Code extension and the desktop app share the same `~/.claude` configuration, so anything you install for your user in one of them shows up in the others.
+
+| You use Claude Code in | Do this |
+|---|---|
+| **The terminal (CLI)** | Run either install command in your project folder, then type `/athenyx` |
+| **The VS Code extension** | Run the skill command in VS Code's integrated terminal (**View → Terminal**) — that's all. For the plugin route instead, type `/plugins` in the chat box to open Manage plugins → **Marketplaces** → add `A-Piyas-04/athenyx-plugin` → **Plugins** → Install. Either way it applies to open sessions without a restart |
+| **The desktop app** | Click **+** beside the prompt box → **Add plugins**, or just run the skill command in any terminal: local sessions read the same `~/.claude/skills/` |
+
+Inside a session you can also type `/plugin marketplace add A-Piyas-04/athenyx-plugin` and then `/plugin install athenyx@athenyx-plugins`. If a project-level skill doesn't appear in your slash menu, install it for your user instead (drop `--project`) and reload.
+
+### Other AI tools
+
+```sh
+npx -y github:A-Piyas-04/athenyx-plugin install all    # Claude Code + Codex/Cursor/Copilot/Gemini CLI/Windsurf + Antigravity
+npx -y github:A-Piyas-04/athenyx-plugin install agents # or: claude · agents · antigravity · gemini   (add --project for one repo)
+```
+
+Or use the open [skills](https://github.com/vercel-labs/skills) installer, which covers ~80 agents:
 
 ```sh
 npx skills add A-Piyas-04/athenyx-plugin     # asks which agents
 npx skills add A-Piyas-04/athenyx-plugin -g -a claude-code -a codex -a cursor -a antigravity
 ```
 
-**With npm** (works without a marketplace, and offline after install):
-
-```sh
-npx athenyx install all          # Claude Code + Codex/Cursor/Copilot/Gemini CLI/Windsurf + Antigravity
-npx athenyx install claude       # or: agents · antigravity · gemini   (add --project for this repo only)
-```
-
-**From your tool's own marketplace:**
+Or each tool's own marketplace:
 
 | Tool | Install | Then type |
 |---|---|---|
-| Claude Code | `claude plugin install athenyx --marketplace A-Piyas-04/athenyx-plugin` | `/athenyx:athenyx` |
 | Codex | `codex plugin marketplace add A-Piyas-04/athenyx-plugin`, then `/plugins` | `$athenyx` |
 | Cursor | `cursor-agent plugin marketplace add https://github.com/A-Piyas-04/athenyx-plugin`, then `/plugin` | `/athenyx` |
 | Antigravity | `agy plugin install https://github.com/A-Piyas-04/athenyx-plugin` | `/athenyx` |
@@ -39,7 +70,15 @@ npx athenyx install claude       # or: agents · antigravity · gemini   (add --
 | GitHub Copilot | `copilot plugin install A-Piyas-04/athenyx-plugin` (VS Code: "Chat: Install Plugin from Source") | `/athenyx` |
 | Windsurf / Devin | `devin plugins install https://github.com/A-Piyas-04/athenyx-plugin` | `/athenyx` |
 
-Skills installed with `npx skills` or `npx athenyx install` are invoked as plain `/athenyx` in Claude Code too. Codex plugins don't load in Codex's IDE extension — use `npx skills add … -a codex` there. Needs **Node.js 18+**; git is optional (without it, reviews aren't tied to a commit and `changes` is unavailable).
+Skills installed with `npx skills` or `npx … install` are invoked as plain `/athenyx` in Claude Code too. Codex plugins don't load in Codex's IDE extension — use `npx skills add … -a codex` there.
+
+### Check it worked
+
+```sh
+npx -y github:A-Piyas-04/athenyx-plugin doctor   # Node, git and write access
+```
+
+Then type `/athenyx` in your tool (`/athenyx:athenyx` if you took the plugin route) and the first review starts. Everything you can type is in [Use](#use) below.
 
 ## Use
 
