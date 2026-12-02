@@ -36,7 +36,7 @@ const LINE_RULES = [
   { id: 'rmw-counter', persona: 'data_integrity', weight: 2, label: 'Read-modify-write on a shared counter', re: /\b(balance|stock|quantity|inventory|credits?|count)\s*[+-]=|\b(balance|stock|quantity|credits?)\s*:\s*\w+\.(balance|stock|quantity|credits?)\s*[+-]/i },
   // reliability
   { id: 'net-no-timeout', persona: 'reliability', weight: 2, label: 'Network call without a timeout', re: /\bfetch\s*\(|\baxios(\.(get|post|put|patch|delete|request))?\s*\(|\bgot\s*\(|requests\.(get|post|put|delete|patch)\(/, when: (_l, ctx) => !ctx.hasTimeout && !ctx.isTest },
-  { id: 'retry', persona: 'reliability', weight: 2, label: 'Retry loop — is the retried call idempotent?', re: /\bretr(y|ies|ying)\b|\battempts?\s*[<+]=?|for\s*\(\s*let\s+attempt/i },
+  { id: 'retry', persona: 'reliability', weight: 2, label: 'Retry loop: is the retried call idempotent?', re: /\bretr(y|ies|ying)\b|\battempts?\s*[<+]=?|for\s*\(\s*let\s+attempt/i },
   { id: 'swallowed-error', persona: 'reliability', weight: 1, label: 'Error swallowed silently', re: /catch\s*(\(\s*\w*\s*\))?\s*\{\s*\}|except\s*:\s*pass|except\s+\w+\s*:\s*pass/ },
   { id: 'unbounded-query', persona: 'reliability', weight: 1, label: 'Query with no limit', re: /\.findMany\(\s*\)|\.find\(\s*\{\s*\}\s*\)|SELECT \* FROM \w+\s*;?\s*["'`]/i },
   { id: 'n-plus-1', persona: 'reliability', weight: 2, label: 'Query or request inside a loop (N+1)', re: /await\s+[\w.]*\.(find\w*|get\w*|query|select|fetch\w*|load\w*|count)\s*\(|await\s+fetch\(/, when: (_l, ctx) => ctx.inLoop },
@@ -149,7 +149,7 @@ export function scanHotspots(files, reader, map) {
         if (!BY_ID_ACCESS.test(lines[i])) continue;
         const near = lines.slice(Math.max(0, i - 3), i + 4).join('\n');
         if (!/\bid\b|params|pk\b|_id\b/.test(near) || OWNER_MARKERS.test(near)) continue;
-        push({ id: 'ownership', persona: 'security', weight: 3 }, i + 1, 'Record loaded or changed by id after an auth check — ownership not checked nearby');
+        push({ id: 'ownership', persona: 'security', weight: 3 }, i + 1, 'Record loaded or changed by id after an auth check; ownership not checked nearby');
       }
     }
 
@@ -203,7 +203,7 @@ export function scanHotspots(files, reader, map) {
   if (map.testFiles.length === 0) hits.push({ persona: 'quality', rule: 'no-tests', label: 'No automated tests found', path: null, line: null, weight: 3 });
   if (map.ciFiles.length === 0) hits.push({ persona: 'devops', rule: 'no-ci', label: 'No CI configuration found', path: null, line: null, weight: 1 });
   if (map.stack.some((s) => ['kafka', 'rabbitmq', 'bullmq', 'nats'].includes(s))) {
-    hits.push({ persona: 'architecture', rule: 'broker', label: 'Message broker in the stack — is the scale there to need it?', path: null, line: null, weight: 1 });
+    hits.push({ persona: 'architecture', rule: 'broker', label: 'Message broker in the stack: is the scale there to need it?', path: null, line: null, weight: 1 });
   }
 
   // Modules with logic but no test that names them (only when the project has tests at all).

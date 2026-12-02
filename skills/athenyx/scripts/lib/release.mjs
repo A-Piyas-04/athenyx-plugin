@@ -33,7 +33,7 @@ export function applyVerdictCaps({ verdict, open, hasTests, hasCiConfig }) {
   if (high.length > 0) result = atMost(result, 'CONDITIONAL_GO');
   if (!hasTests) {
     result = atMost(result, 'CONDITIONAL_GO');
-    conditions.push('Add automated tests for the critical paths — no test files were found.');
+    conditions.push('No test files were found: add automated tests for the critical paths.');
   }
   if (!hasCiConfig) conditions.push('Add a CI pipeline so every change is built and tested before release.');
   const blocking = [...critical, ...high.filter((f) => !critical.includes(f))];

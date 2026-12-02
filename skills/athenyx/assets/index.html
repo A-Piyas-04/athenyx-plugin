@@ -6,68 +6,90 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
 <title>Athenyx reports</title>
 <style>
-:root{--background:#fcfbf8;--foreground:#21170a;--card:#fff;--muted:#f3f0e8;--muted-foreground:#6e624f;--subtle:#9a8f7c;--border:#e7e2d6;--border-strong:#cfc7b5;--link:#806800;--primary:#e1c802;
---sev-critical:#a5160c;--sev-high:#dc4a1f;--sev-medium:#c28f00;--sev-low:#3f6aa6;--ok:#2f7d4f;--warn:#a87400;--bad:#b42318;
---font-display:"Bricolage Grotesque","Segoe UI Variable Display","SF Pro Display",ui-sans-serif,system-ui,sans-serif;--font-body:"Instrument Sans","Segoe UI Variable Text",ui-sans-serif,system-ui,sans-serif;--font-mono:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--background:#14100a;--foreground:#f2ede1;--card:#1c170f;--muted:#221c13;--muted-foreground:#a99d87;--subtle:#7a6f5c;--border:#2f2719;--border-strong:#463a26;--link:#e1c802;--sev-critical:#ff6a55;--sev-high:#ff9257;--sev-medium:#e1c802;--sev-low:#85a8de;--ok:#6bc68f;--warn:#e8b931;--bad:#ff6a55;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--foreground);font:15px/1.55 var(--font-body)}
-a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1000px;margin:0 auto;padding:36px 24px 80px}
-.brand{display:flex;align-items:center;gap:10px;font:700 17px var(--font-display)}
-h1{font:700 30px/1.15 var(--font-display);letter-spacing:-.02em;margin:28px 0 6px}
-.muted{color:var(--muted-foreground)}.mono{font-family:var(--font-mono);font-size:.88em}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
-.stat{border:1px solid var(--border);border-radius:6px;background:var(--card);padding:12px 16px;min-width:120px}
-.stat b{display:block;font:700 24px var(--font-display)}.stat span{font-size:12px;color:var(--muted-foreground)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font:600 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border-strong)}
-td{padding:10px;border-bottom:1px solid var(--border);vertical-align:top}
-.chip{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12px;font-weight:600;border:1px solid var(--border)}
-.GO{color:var(--ok)}.CONDITIONAL_GO{color:var(--warn)}.NO_GO{color:var(--bad)}
-.sev{display:inline-block;min-width:18px;text-align:center;border-radius:3px;color:#fff;font-size:12px;font-weight:700;padding:0 4px;margin-right:3px}
-.c{background:var(--sev-critical)}.h{background:var(--sev-high)}.m{background:var(--sev-medium);color:#241600}.l{background:var(--sev-low)}
+:root{--paper:#f5f6f8;--surface:#fff;--sunk:#eceef2;--ink:#15181d;--graphite:#4a5261;--faint:#6b7380;--rule:#d9dde3;--rule-strong:#b9c0ca;--gold:#e1c802;--link:#1f4f8f;
+--critical:#c4122f;--high:#e0561b;--medium:#d29b00;--low:#4f78a8;--info:#9aa2ad;--go:#1d7a4b;--cond:#9a6a00;--nogo:#b0102a;
+--display:Bahnschrift,"DIN Alternate","DIN Next","Barlow","Roboto Condensed","Arial Narrow",sans-serif;
+--body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;
+--mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Consolas,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#16181c;--surface:#1e2127;--sunk:#23272e;--ink:#eceef1;--graphite:#aeb5c0;--faint:#8b93a0;--rule:#2f343c;--rule-strong:#454c57;--link:#8db8f2;
+--critical:#f0485e;--high:#f47a3f;--medium:#e6b62e;--low:#7fa3d6;--info:#7c8491;--go:#5cc98d;--cond:#e8b931;--nogo:#ff6b7d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.mast{background:var(--surface);border-bottom:1px solid var(--rule)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px var(--display);min-height:60px}
+main{padding:48px 0 96px}
+h1{font:600 clamp(36px,5vw,56px)/1.05 var(--display);margin:0;letter-spacing:-.015em}
+.state{font-size:19px;margin:14px 0 0;max-width:66ch}
+.state b{font-family:var(--display);font-weight:600}
+.latest{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:36px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:22px 28px}
+.latest .k{color:var(--graphite);font-size:15px}
+.latest .t{font:600 24px/1.2 var(--display);margin-top:2px}
+.btn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:6px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none}
+.btn:hover{background:var(--graphite)}
+h2{font:600 24px var(--display);margin:64px 0 14px}
+.runs{border-top:2px solid var(--ink)}
+.run{display:grid;grid-template-columns:150px minmax(0,1fr) 190px 150px 130px;gap:20px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
+a.run:hover{background:var(--surface)}
+.run.gone{color:var(--faint)}
+.run .d{font:600 16px var(--display)}
+.run .d span{display:block;font:400 13.5px var(--body);color:var(--graphite)}
+.run .m{font-weight:600;min-width:0}
+.run .m span{display:block;font-weight:400;color:var(--graphite);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.run .c{font:13px var(--mono);color:var(--graphite);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{display:flex;align-items:flex-end;gap:2px;height:30px}
+.mini i{width:7px;border-radius:1px 1px 0 0;background:var(--c)}
+.mini .none{font-size:13.5px;color:var(--graphite);align-self:center}
+.v{font:600 17px var(--display);text-align:right}
+.GO{color:var(--go)}.CONDITIONAL_GO{color:var(--cond)}.NO_GO{color:var(--nogo)}
+.foot{color:var(--graphite);font-size:14px;margin-top:32px;max-width:80ch}
+@media (max-width:860px){.wrap{padding:0 20px}.run{grid-template-columns:1fr auto;gap:6px 16px}.run .c{grid-column:1}.v{text-align:left}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="#412201"/><rect x="6" y="7" width="16" height="3.4" rx="0.8" fill="#E1C802"/><rect x="6" y="12.3" width="11.5" height="3.4" rx="0.8" fill="#A28900"/><rect x="6" y="17.6" width="7" height="3.4" rx="0.8" fill="#806800"/></svg>Athenyx</div>
-  <h1 id="title"></h1>
-  <p class="muted">Every Athenyx review of this project, newest first. Each report is a separate file and is never overwritten.</p>
-  <div class="stats" id="stats"></div>
-  <div style="overflow-x:auto"><table><thead><tr><th>Report</th><th>Review</th><th>Commit</th><th>Findings</th><th>Verdict</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <p class="muted" style="font-size:12.5px;margin-top:28px">Advisory only. Athenyx may miss defects or raise false alarms, and never runs your code.</p>
-</div>
+<header class="mast"><div class="wrap"><div class="brand"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="#412201"/><rect x="6" y="7" width="16" height="3.4" rx="0.8" fill="#E1C802"/><rect x="6" y="12.3" width="11.5" height="3.4" rx="0.8" fill="#A28900"/><rect x="6" y="17.6" width="7" height="3.4" rx="0.8" fill="#806800"/></svg>Athenyx</div></div></header>
+<main><div class="wrap" id="app"></div></main>
 <script id="athenyx-data" type="application/json">__ATHENYX_DATA__</script>
 <script>
 "use strict";
 (function () {
   const D = JSON.parse(document.getElementById("athenyx-data").textContent);
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  document.getElementById("title").textContent = D.project;
-  document.title = "Athenyx · " + D.project + " · reports";
-  const stats = document.getElementById("stats");
-  const stat = (n, label) => { const s = el("div", "stat"); s.append(el("b", null, String(n)), el("span", null, label)); stats.append(s); };
-  stat((D.counts.OPEN || 0) + (D.counts.IN_PROGRESS || 0), "open findings");
-  stat(D.counts.RESOLVED || 0, "resolved");
-  stat(D.counts.ACCEPTED_RISK || 0, "accepted risks");
-  stat(D.decisions, "decisions");
-  stat(D.runs.length, "reports");
-  const rows = document.getElementById("rows");
+  const app = document.getElementById("app");
+  const h = (tag, props, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) if (v !== null && v !== undefined && v !== false) { if (k === "class") e.className = v; else e.setAttribute(k, String(v)); }
+    for (const k of kids.flat(Infinity)) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    return e;
+  };
+  const plural = (n, w, many) => n + " " + (n === 1 ? w : many || w + "s");
+  const day = (iso) => new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
+  const time = (iso) => new Date(iso).toLocaleTimeString(undefined, { timeStyle: "short" });
+  const VERDICT = { GO: "Go", CONDITIONAL_GO: "Conditional go", NO_GO: "No-Go" };
+  const SEV = [["CRITICAL", "critical", 100], ["HIGH", "high", 74], ["MEDIUM", "medium", 50], ["LOW", "low", 30], ["INFO", "info", 16]];
+  document.title = "Athenyx reports for " + D.project;
+  const c = D.counts;
+  const open = (c.OPEN || 0) + (c.IN_PROGRESS || 0);
+  app.append(h("h1", null, D.project),
+    h("p", { class: "state" }, h("b", null, plural(open, "open finding")), ", " + plural(c.ACCEPTED_RISK || 0, "accepted risk") + ", " + (c.RESOLVED || 0) + " resolved and " + plural(D.decisions, "decision") + " across " + plural(D.runs.length, "report") + "."));
+  const latest = D.runs.find((r) => r.exists);
+  if (latest) app.append(h("div", { class: "latest" }, h("div", null, h("div", { class: "k" }, "Latest report, " + day(latest.at) + " " + time(latest.at)), h("div", { class: "t" }, latest.modeLabel + (latest.verdict ? ": " + VERDICT[latest.verdict] : ""))), h("a", { class: "btn", href: encodeURI(latest.file) }, "Open latest report")));
+  app.append(h("h2", null, "Every report, newest first"));
+  const list = h("div", { class: "runs" });
   for (const r of D.runs) {
-    const tr = el("tr");
-    const a = el("td");
-    if (r.exists) { const link = el("a", "mono", r.file); link.href = encodeURI(r.file); a.append(link); } else a.append(el("span", "mono muted", r.file + " (deleted)"));
-    const when = el("div", "muted"); when.style.fontSize = "12px"; when.textContent = new Date(r.at).toLocaleString(); a.append(when);
-    const review = el("td", null, r.modeLabel); if (r.text) { const t = el("div", "muted", "“" + r.text + "”"); t.style.fontSize = "12px"; review.append(t); }
-    const commit = el("td", "mono", (r.branch ? r.branch + " @ " : "") + (r.shortSha || "no git") + (r.dirty ? " +" + r.dirty : ""));
-    const counts = el("td");
-    const c = r.counts || {};
-    [["CRITICAL", "c"], ["HIGH", "h"], ["MEDIUM", "m"], ["LOW", "l"]].forEach(([k, cls]) => { if (c[k]) counts.append(el("span", "sev " + cls, String(c[k]))); });
-    if (!counts.childNodes.length) counts.append(el("span", "muted", String(r.kept || 0)));
-    const verdict = el("td"); if (r.verdict) verdict.append(el("span", "chip " + r.verdict, r.verdict.replace("_", " ")));
-    tr.append(a, review, commit, counts, verdict);
-    rows.append(tr);
+    const counts = r.counts || {};
+    const bars = SEV.flatMap(([k, , ht]) => Array.from({ length: Math.min(counts[k] || 0, 20) }, () => h("i", { style: "height:" + ht + "%;--c:var(--" + k.toLowerCase() + ")" })));
+    const sevText = SEV.filter(([k]) => counts[k]).map(([k, w]) => counts[k] + " " + w).join(", ");
+    const row = h(r.exists ? "a" : "div", { class: "run" + (r.exists ? "" : " gone"), href: r.exists ? encodeURI(r.file) : null },
+      h("div", { class: "d" }, day(r.at), h("span", null, time(r.at))),
+      h("div", { class: "m" }, r.modeLabel + (r.exists ? "" : " (file deleted)"), r.text ? h("span", null, "“" + r.text + "”") : null),
+      h("div", { class: "c" }, (r.branch ? r.branch + " @ " : "") + (r.shortSha || "no git") + (r.dirty ? " +" + r.dirty : "")),
+      h("div", { class: "mini", role: "img", "aria-label": sevText || "No findings" }, bars.length ? bars : h("span", { class: "none" }, "No findings")),
+      h("div", { class: "v " + (r.verdict || "") }, r.verdict ? VERDICT[r.verdict] : ""));
+    list.append(row);
   }
+  app.append(list, h("p", { class: "foot" }, "Each report is a separate file and is never overwritten. Advisory only: Athenyx may miss defects or raise false alarms, and it never runs your code."));
 })();
 </script>
 </body>

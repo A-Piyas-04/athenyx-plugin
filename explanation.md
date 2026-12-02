@@ -282,16 +282,14 @@ athenyx-reports/index.html                                         ← list of a
 .athenyx/ledger.json                                               ← long-term memory
 ```
 
-It opens in any browser and works offline. It has six tabs:
+It opens in any browser and works offline. It has four views, each answering one question:
 
-| Tab | Shows |
+| View | Shows |
 |---|---|
-| **Overview** | Open risks by severity, each specialist's stance, top risks, recent decisions |
-| **Review Lab** | This review: the summary, the board, what the Arbiter kept or dropped, what couldn't be checked |
-| **Risk Center** | Every problem across all reviews, filterable, with the real code and its history |
-| **Solution Lab** | Fix options side by side: pros, cons, effort, the recommendation |
-| **Decision Ledger** | What you chose, why, and what you ruled out |
-| **Release Gate** | The verdict, its conditions, and what's blocking it |
+| **Summary** | How bad it is: one bar per problem (taller is more severe), the problem to fix first, then the rest. A release review shows the verdict in large type, plus a what-if panel where you tick what you'll fix and watch the verdict change |
+| **Findings** | Every problem across all reviews, with the real code, the recommended fix and its alternatives, and its history |
+| **Decisions** | What you chose, why, and what you ruled out |
+| **How it was reviewed** | The board, what the Arbiter kept or dropped, what was read, and a map of where in the code each problem is |
 
 ![Report overview](docs/screenshots/overview.png)
 

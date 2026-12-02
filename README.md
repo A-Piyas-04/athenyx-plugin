@@ -68,18 +68,16 @@ athenyx-reports/index.html          ← every report, newest first
 .athenyx/ledger.json                ← findings (stable ATX ids), statuses, re-checks, decisions
 ```
 
-Open the HTML in any browser — it works offline and loads nothing from the internet. Six tabs, like the Athenyx web app:
+Open the HTML in any browser. It works offline and loads nothing from the internet. Four views, each answering one question:
 
-| Tab | Shows |
+| View | Shows |
 |---|---|
-| Overview | Open risks by severity, the board's stances, top risks, recent decisions |
-| Review Lab | This run: summary or answer, the board → Evidence Arbiter → kept findings, each specialist's statement, coverage and limitations |
-| Risk Center | Every finding across runs, filterable; evidence with line numbers, history, re-checks, copy-ready commands |
-| Solution Lab | Fix options side by side: pros, cons, effort, the recommendation |
-| Decision Ledger | What you chose, why, and what you ruled out |
-| Release Gate | The verdict gauge, conditions, blocking findings, test/CI evidence, limitations |
+| Summary | How bad is it: a one-line verdict, the board's summary, a skyline with one bar per finding (taller is more severe), the one finding to fix first, and the rest as a list. A release review leads with a large Go / Conditional go / No-Go and a what-if panel: tick the blockers you will fix and the verdict is recomputed with the release rules. Ask, proposal and issue reviews lead with your question and the answer |
+| Findings | Every finding across runs, in a list next to its detail: what is wrong, why it matters, the cited code with line numbers, the recommended fix (other options folded below), copy-ready commands and history |
+| Decisions | What you chose, why, and what you ruled out |
+| How it was reviewed | Each specialist's stance and statement, where the Evidence Arbiter's proposed findings went, the line budget, and a code map with every finding placed at its line |
 
-![Review board](docs/screenshots/review.png)
+![A finding with its code and recommended fix](docs/screenshots/review.png)
 
 Add `athenyx-reports/` and `.athenyx/` to `.gitignore`, or commit `.athenyx/ledger.json` to share findings and decisions with your team.
 
