@@ -1,6 +1,6 @@
 {
   "name": "athenyx",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "An evidence-checked AI engineering review board for your codebase: up to nine specialist lenses, quotes verified against your files, fix options, a decision ledger and an advisory release verdict — written as an HTML report. No API keys.",
   "type": "module",
   "bin": {
@@ -13,10 +13,11 @@
     "plugin.json",
     "gemini-extension.json",
     "commands/",
+    "assets/",
     "README.md",
-    "LICENSE",
     "CHANGELOG.md",
-    "assets/"
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
     "node": ">=18"
@@ -26,12 +27,13 @@
   },
   "keywords": [
     "code-review",
-    "review",
     "security",
     "architecture",
-    "testing",
-    "quality",
     "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor",
+    "sarif",
     "html-report"
   ],
   "author": "A-Piyas-04",
@@ -39,7 +41,9 @@
   "homepage": "https://github.com/A-Piyas-04/athenyx-plugin",
   "repository": {
     "type": "git",
-    "url": "https://github.com/A-Piyas-04/athenyx-plugin.git"
+    "url": "git+https://github.com/A-Piyas-04/athenyx-plugin.git"
   },
-  "bugs": "https://github.com/A-Piyas-04/athenyx-plugin/issues"
+  "bugs": {
+    "url": "https://github.com/A-Piyas-04/athenyx-plugin/issues"
+  }
 }

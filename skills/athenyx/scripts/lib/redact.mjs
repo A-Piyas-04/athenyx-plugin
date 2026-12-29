@@ -14,10 +14,22 @@ const RULES = [
   { pattern: /\bsk-[A-Za-z0-9_-]{20,}/g, replace: blank },
   { pattern: /\bAIza[0-9A-Za-z_-]{35}\b/g, replace: blank },
   { pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}/g, replace: blank },
+  { pattern: /\b(?:npm_[A-Za-z0-9]{36}|glpat-[A-Za-z0-9_-]{20,}|SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}|ya29\.[A-Za-z0-9_-]{20,}|whsec_[A-Za-z0-9]{16,}|hf_[A-Za-z0-9]{30,})/g, replace: blank },
+  { pattern: /https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9/_-]+/g, replace: blank },
+  {
+    // Credentials in a URL: postgres://app:hunter2@host → the user and host stay readable.
+    pattern: /\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@"'`]+:)([^\s@/"'`$<{]{3,})@/gi,
+    replace: (match, prefix) => `${prefix}${REDACTED}@`,
+  },
+  {
+    // Unquoted env, Dockerfile or YAML style: DB_PASSWORD=hunter2hunter2. The value must hold a digit, so constants stay.
+    pattern: /^([+\- ]?\s*(?:-\s+|export\s+|ENV\s+|ARG\s+)?[A-Za-z0-9_]*(?:password|passwd|secret|api_?key|token|private_key|access_key|_pass)[A-Za-z0-9_]*\s*[=:]\s*)(?=[^\s]*\d)([A-Za-z0-9+/=_!@#%^&*-]{8,})[ \t]*$/gim,
+    replace: (match, prefix) => `${prefix}${REDACTED}`,
+  },
   { pattern: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, replace: blank },
   {
     // `apiKey = "…"`, `CLIENT_SECRET: '…'`, `"password": "…"` — key name kept, value replaced.
-    pattern: /([A-Za-z0-9_]*(?:password|passwd|secret|api[_-]?key|token)[A-Za-z0-9_]*["']?\s*[:=]\s*)(["'])([^"'\s]{8,})\2/gi,
+    pattern: /([A-Za-z0-9_]*(?:password|passwd|secret|api[_-]?key|token)[A-Za-z0-9_]*["']?\s*[:=]\s*)(["'`])([^"'`\s$]{8,})\2/gi,
     replace: (match, prefix, quote, value) => (value === REDACTED ? match : `${prefix}${quote}${REDACTED}${quote}`),
   },
 ];

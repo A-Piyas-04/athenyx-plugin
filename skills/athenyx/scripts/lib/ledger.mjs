@@ -1,6 +1,7 @@
 // .athenyx/ledger.json — findings, statuses, checks and decisions across runs.
 // The plugin's equivalent of the web app's database (src/lib/review/store.ts,
 // recheck.ts, findings/status.ts, decisions/draft.ts).
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { redactSecrets } from './redact.mjs';
 import { validateEvidence } from './arbiter.mjs';
@@ -20,9 +21,22 @@ export const RECHECK_RESULTS = ['RESOLVED', 'STILL_PRESENT', 'PARTIALLY_RESOLVED
 export const ledgerPath = (stateDir) => join(stateDir, 'ledger.json');
 
 export function loadLedger(stateDir) {
-  const data = readJson(ledgerPath(stateDir), null);
-  if (data && Array.isArray(data.findings)) return data;
-  return { version: 1, nextFinding: 1, nextDecision: 1, findings: [], decisions: [], runs: [] };
+  const file = ledgerPath(stateDir);
+  if (!existsSync(file)) return { version: 1, nextFinding: 1, nextDecision: 1, findings: [], decisions: [], runs: [] };
+  let data;
+  try {
+    data = readJson(file);
+  } catch (error) {
+    throw new AthenyxError(`${file} is not valid JSON (${error.message.split('\n')[0]}). If git left conflict markers in it, resolve them, or restore an earlier copy. Athenyx has not changed the file.`);
+  }
+  if (!data || !Array.isArray(data.findings)) throw new AthenyxError(`${file} is not an Athenyx ledger. Move it away to start a new one, or restore an earlier copy. Athenyx has not changed the file.`);
+  data.decisions = asArray(data.decisions);
+  data.runs = asArray(data.runs);
+  // A hand-merged ledger can hold ids above its own counters: never hand out an id twice.
+  const after = (items) => 1 + Math.max(0, ...items.map((x) => Number(/\d+$/.exec(x?.id ?? '')?.[0] ?? 0)));
+  data.nextFinding = Math.max(Number(data.nextFinding) || 1, after(data.findings));
+  data.nextDecision = Math.max(Number(data.nextDecision) || 1, after(data.decisions));
+  return data;
 }
 
 export const saveLedger = (stateDir, ledger) => writeJson(ledgerPath(stateDir), ledger);
@@ -93,6 +107,11 @@ export function storeFindings(ledger, findings, run) {
     if (entry) {
       taken.add(entry.id);
       const wasResolved = entry.status === 'RESOLVED';
+      // A recorded decision points at an option by position: keep the options it was made from.
+      if (entry.chosenOptionIndex !== null && entry.chosenOptionIndex !== undefined) {
+        content.options = entry.options;
+        content.recommendation = entry.recommendation;
+      }
       Object.assign(entry, content);
       entry.lastSeen = { runId: run.id, sha: run.sha, at: run.at };
       if (wasResolved) {

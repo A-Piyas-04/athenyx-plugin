@@ -47,7 +47,7 @@ The agent writes this file once per review; `build` validates it. Plain JSON, UT
 | `specialists` | One per seated lens, even when it found nothing (`noSignificantIssues: true`). |
 | `persona` | A seated lens key (aliases like `data`, `sec`, `ux` work). One finding has one owner; the Arbiter merges duplicates across lenses. |
 | `existingId` | The `ATX-###` id of a prior finding listed in the brief, when it is the same issue. |
-| `evidence` | 1+ items. `path` repo-relative (absolute paths inside the repo are accepted). `quote` = 1–3 consecutive lines copied exactly. Line numbers may be a little off: the Arbiter re-anchors within ±10 lines, or anywhere the quote occurs exactly once. |
+| `evidence` | 1+ items. `path` repo-relative (absolute paths inside the repo are accepted). `quote` = 1–3 consecutive lines copied exactly. Line numbers may be a little off: the Arbiter re-anchors within ±10 lines, or anywhere the quote occurs exactly once. A quote under 10 characters (`}`, `return x;`) only counts when it is a whole line at the cited place. |
 | `classification` | `VERIFIED_DEFECT` (needs HIGH confidence and evidence, else downgraded to `POTENTIAL_RISK`), `POTENTIAL_RISK`, `DESIGN_CONCERN`. |
 | `severity` | `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`. CRITICAL with LOW confidence is lowered to HIGH. |
 | `userPremise` | `proposal`/`issue` only: the developer's own statement a finding rests on. Such findings may have no code evidence; their confidence is capped at MEDIUM. |
@@ -59,9 +59,9 @@ The agent writes this file once per review; `build` validates it. Plain JSON, UT
 
 1. Resolves each `path`; refuses files outside the repo and secret/ignored/binary files.
 2. Finds the quote (cited lines → ±10 lines → unique match anywhere). Strips line-number prefixes copied from file readers.
-3. Copies the snippet **from disk** (secrets redacted) — the model's text is never stored as evidence.
+3. Copies the snippet **from disk** (secrets redacted) — the model's text is never stored as evidence. Secrets are also redacted from everything else you write.
 4. Drops findings with no valid evidence (except premise findings in `proposal`/`issue`), applies the downgrades above, keeps at most 4 per lens.
 5. Merges duplicates (overlapping lines + similar titles, or the same `existingId`), sorts by severity then confidence, keeps the top 15 (20 for `--all`/`deep`).
-6. Links repeats to the ledger instead of creating new ids; a RESOLVED finding that reappears is reopened.
+6. Links repeats to the ledger instead of creating new ids; a RESOLVED finding that reappears is reopened. Findings the developer accepted or dismissed stay that way and are not counted as new. Once a fix was chosen with `decide`, its options are kept as they were.
 
 On the first `build`, any problem stops the build and is listed so the agent can fix it once; the second `build` (or `--accept`) writes the report with whatever survives.

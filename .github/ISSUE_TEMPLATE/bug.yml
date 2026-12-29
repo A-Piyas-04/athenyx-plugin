@@ -1,0 +1,24 @@
+name: Something went wrong
+description: An error, a wrong result, or an install that does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Paste the exact command and message. Remove anything private.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of doctor
+      description: "npx -y github:A-Piyas-04/athenyx-plugin doctor"
+      render: text
+  - type: input
+    id: tool
+    attributes:
+      label: AI tool and system
+      placeholder: Claude Code 2.1 in VS Code, Windows 11
+    validations:
+      required: true

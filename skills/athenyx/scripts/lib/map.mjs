@@ -32,9 +32,30 @@ const STACK_RULES = [
   ['firebase', 'firebase'], ['firebase-admin', 'firebase'], ['graphql', 'graphql'], ['@trpc/server', 'trpc'], ['zod', 'zod'],
   ['typescript', 'typescript'], ['electron', 'electron'], ['react-native', 'react-native'], ['expo', 'expo'],
   ['kafkajs', 'kafka'], ['amqplib', 'rabbitmq'], ['bullmq', 'bullmq'], ['nats', 'nats'],
+  ['ai', 'ai-sdk'], ['@sentry/', 'sentry'],
   // Python (requirements / pyproject names)
   ['django', 'django'], ['flask', 'flask'], ['fastapi', 'fastapi'], ['sqlalchemy', 'sqlalchemy'], ['celery', 'celery'], ['pytest', 'pytest'],
 ];
+
+/** Manifests outside npm and Python: [file name, [text pattern, stack label]…]. Plain text search; no parsing needed for names. */
+const TEXT_MANIFESTS = [
+  [/^(pom\.xml|build\.gradle(\.kts)?|libs\.versions\.toml)$/, [
+    [/spring-boot|springframework/, 'spring'], [/quarkus/, 'quarkus'], [/micronaut/, 'micronaut'], [/hibernate|data-jpa/, 'jpa'], [/com\.android/, 'android'],
+    [/junit/, 'junit'], [/postgresql/, 'postgres'], [/mysql/, 'mysql'], [/kafka/, 'kafka'], [/spring-boot-starter-security|spring-security/, 'spring-security'], [/stripe/, 'stripe'],
+  ]],
+  [/^composer\.json$/, [[/"laravel\/framework"/, 'laravel'], [/"symfony\//, 'symfony'], [/"phpunit\//, 'phpunit'], [/"pestphp\//, 'pest'], [/"stripe\//, 'stripe']]],
+  [/^Gemfile$/, [[/['"]rails['"]/, 'rails'], [/['"]sinatra['"]/, 'sinatra'], [/['"]rspec/, 'rspec'], [/['"]devise['"]/, 'devise'], [/['"]pg['"]/, 'postgres'], [/['"]stripe['"]/, 'stripe']]],
+  [/^go\.mod$/, [[/gin-gonic\/gin/, 'gin'], [/labstack\/echo/, 'echo'], [/gofiber\/fiber/, 'fiber'], [/gorm\.io/, 'gorm'], [/jackc\/pgx|lib\/pq/, 'postgres'], [/stripe-go/, 'stripe'], [/segmentio\/kafka|confluent-kafka/, 'kafka']]],
+  [/^Cargo\.toml$/, [[/^\s*axum\b/m, 'axum'], [/^\s*actix-web\b/m, 'actix'], [/^\s*tokio\b/m, 'tokio'], [/^\s*sqlx\b/m, 'sqlx'], [/^\s*diesel\b/m, 'diesel']]],
+  [/\.(csproj|fsproj)$|^Directory\.Packages\.props$/, [
+    [/Microsoft\.NET\.Sdk\.Web|Microsoft\.AspNetCore/, 'aspnet'], [/EntityFrameworkCore/, 'efcore'], [/xunit/i, 'xunit'], [/nunit/i, 'nunit'], [/mstest/i, 'mstest'], [/RabbitMQ/, 'rabbitmq'], [/\bMaui\b/i, 'maui'], [/Stripe\.net/, 'stripe'],
+  ]],
+  [/^pubspec\.yaml$/, [[/^\s*flutter:/m, 'flutter']]],
+  [/^mix\.exs$/, [[/:phoenix\b/, 'phoenix'], [/:ecto/, 'ecto']]],
+];
+const AI_TEXT = /openai|anthropic|langchain|semantic[-.]?kernel|spring-ai|ollama|Microsoft\.Extensions\.AI/i;
+/** What to open first to understand a project, by file name. */
+const MANIFEST_NAME = /^(package\.json|pyproject\.toml|requirements\.txt|pom\.xml|build\.gradle(\.kts)?|composer\.json|Gemfile|go\.mod|Cargo\.toml|pubspec\.yaml|mix\.exs)$|\.csproj$/;
 
 const AI_DEPENDENCIES = [
   'openai', '@anthropic-ai/sdk', 'anthropic', 'langchain', '@langchain/', 'ai', '@ai-sdk/', '@google/generative-ai', '@google/genai',
@@ -59,12 +80,13 @@ const CI_PATTERNS = [
 ];
 const CODE_EXT = String.raw`\.(tsx?|jsx?|mjs|cjs|mts|cts)$`;
 const ENTRY_PATTERNS = [
-  new RegExp(String.raw`^(src/)?app/(.+/)?(page|route|layout)` + CODE_EXT),
-  new RegExp(String.raw`^(src/)?pages/.+` + CODE_EXT),
-  new RegExp(String.raw`^src/(index|main|server|app)` + CODE_EXT),
+  new RegExp(String.raw`(^|/)app/(.+/)?(page|route|layout)` + CODE_EXT),
+  new RegExp(String.raw`(^|/)pages/.+` + CODE_EXT),
+  new RegExp(String.raw`(^|/)src/(index|main|server|app)` + CODE_EXT),
   new RegExp(String.raw`^(src/)?server` + CODE_EXT),
   new RegExp(String.raw`^(src/)?(middleware|proxy)` + CODE_EXT),
-  /^(main|app|manage|wsgi|asgi|server)\.py$/, /(^|\/)main\.go$/, /^src\/main\.rs$/, /^(index|server|app)\.(js|ts|mjs)$/,
+  /^(main|app|manage|wsgi|asgi|server)\.py$/, /(^|\/)main\.go$/, /(^|\/)src\/(main|lib)\.rs$/, /^(index|server|app)\.(js|ts|mjs)$/,
+  /Application\.(java|kt)$/, /(^|\/)(Program|Startup)\.cs$/, /(^|\/)routes\/(web|api)\.php$/, /(^|\/)config\/routes\.rb$/, /(^|\/)(urls|views)\.py$/,
 ];
 
 export function parsePackageJson(path, text) {
@@ -109,8 +131,19 @@ export function buildProjectMap(files, reader) {
   }
   const manifests = [];
   const otherDeps = new Set();
+  const textStack = new Set();
+  let textAI = false;
+  let inlineTests = false;
   for (const p of paths) {
     const base = basename(p);
+    // Rust keeps unit tests inside the module they test.
+    if (!inlineTests && base.endsWith('.rs') && /#\[cfg\(test\)\]/.test(reader.read(p) ?? '')) inlineTests = true;
+    const known = TEXT_MANIFESTS.find(([name]) => name.test(base));
+    if (known) {
+      const text = reader.read(p) ?? '';
+      for (const [re, label] of known[1]) if (re.test(text)) textStack.add(label);
+      if (AI_TEXT.test(text)) textAI = true;
+    }
     if (base === 'package.json') {
       const text = reader.read(p);
       const m = text === null ? null : parsePackageJson(p, text);
@@ -121,32 +154,39 @@ export function buildProjectMap(files, reader) {
     }
   }
   const allDeps = new Set([...manifests.flatMap((m) => [...m.dependencies, ...m.devDependencies]), ...otherDeps]);
-  const stack = new Set();
+  const stack = new Set(textStack);
   for (const dep of allDeps) for (const [rule, label] of STACK_RULES) if (depMatches(dep, rule)) stack.add(label);
   if ((languages.TypeScript ?? 0) > 0) stack.add('typescript');
   if (paths.some((p) => /(^|\/)prisma\/schema\.prisma$/.test(p))) stack.add('prisma');
   if (paths.some((p) => /(^|\/)go\.mod$/.test(p))) stack.add('go');
   if (paths.some((p) => /(^|\/)Cargo\.toml$/.test(p))) stack.add('rust');
-  const usesAI = [...allDeps].some((dep) => AI_DEPENDENCIES.some((rule) => depMatches(dep, rule)));
+  for (const [lang, label] of [['Java', 'java'], ['Kotlin', 'kotlin'], ['C#', 'dotnet'], ['PHP', 'php'], ['Ruby', 'ruby'], ['Python', 'python'], ['Dart', 'dart'], ['Swift', 'swift']]) if (languages[lang] > 0) stack.add(label);
+  const usesAI = textAI || [...allDeps].some((dep) => AI_DEPENDENCIES.some((rule) => depMatches(dep, rule)));
 
   let js = 0;
   let topOther = 0;
+  let topOtherName = null;
   for (const [lang, count] of Object.entries(languages)) {
     if (JS_FAMILY.has(lang)) js += count;
-    else if (!SUPPORTING.has(lang)) topOther = Math.max(topOther, count);
+    else if (!SUPPORTING.has(lang) && count > topOther) [topOther, topOtherName] = [count, lang];
   }
+  const testFiles = paths.filter((p) => languageOf(p) !== null && isTestPath(p));
+  const depth = (p) => p.split('/').length;
   return {
     fileCount: files.length,
     languages,
     stack: [...stack].sort(),
     manifests,
     configFiles: paths.filter((p) => CONFIG_PATTERNS.some((re) => re.test(p))),
-    testFiles: paths.filter((p) => languageOf(p) !== null && isTestPath(p)),
+    testFiles,
+    hasTests: testFiles.length > 0 || inlineTests,
+    manifestPaths: paths.filter((p) => MANIFEST_NAME.test(basename(p)) && !isTestPath(p)).sort((a, b) => depth(a) - depth(b) || a.localeCompare(b)),
     ciFiles: paths.filter((p) => CI_PATTERNS.some((re) => re.test(p))),
     entryPoints: paths.filter((p) => ENTRY_PATTERNS.some((re) => re.test(p))),
-    migrations: paths.filter((p) => /(^|\/)(prisma\/migrations|migrations|drizzle|db\/migrate|alembic\/versions)\//.test(p)).sort(),
+    migrations: paths.filter((p) => /(^|\/)(prisma\/migrations|migrations|Migrations|drizzle|db\/migrate|db\/migration|alembic\/versions)\//.test(p)).sort(),
     usesAI,
     primarySupported: js > 0 && js >= topOther,
+    primaryLanguage: js > 0 && js >= topOther ? 'JavaScript/TypeScript' : topOtherName,
   };
 }
 

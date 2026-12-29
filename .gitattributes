@@ -1,0 +1,5 @@
+# The skill folder is copied to every system as it is, so line endings must not depend on who checked it out.
+* text=auto eol=lf
+*.png binary
+*.woff2 binary
+docs/sample/*.html linguist-generated=true

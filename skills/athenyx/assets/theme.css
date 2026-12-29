@@ -1,0 +1,68 @@
+/* Shared by report.html and index.html. Everything raised is a solid object: a flat face plus a hard edge
+   underneath. No blur, no glass, no gradients. Isometric blocks use three flat shades per colour. */
+@font-face{font-family:Lexend;font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,__ATHENYX_FONT__) format("woff2")}
+:root{
+  --paper:#e7eaee;--surface:#fff;--edge:#bcc4ce;--sunk:#dadfe5;--rule:#cdd3da;
+  --ink:#24160a;--soft:#574c42;--link:#1c4f86;
+  --gold:#f2d60d;--gold-edge:#ab9500;--on-gold:#2b1800;
+  --critical-t:#b0121f;--high-t:#a03f00;--medium-t:#6b5600;--low-t:#245c91;--info-t:#525b67;--go-t:#12693a;
+  --floor-top:#fff;--floor-front:#c6cdd6;--floor-side:#a9b3bf;--foot:#d5dae1;
+  --font:Lexend,"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",Arial,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Consolas,Menlo,monospace;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#191b1f;--surface:#2a2e35;--edge:#0b0c0e;--sunk:#121417;--rule:#373c45;
+  --ink:#f3f0eb;--soft:#b9b2a9;--link:#9cc6f5;
+  --gold:#f2d60d;--gold-edge:#857400;--on-gold:#2b1800;
+  --critical-t:#ff929a;--high-t:#ffac72;--medium-t:#f3d64a;--low-t:#9ac8f5;--info-t:#b9c1cc;--go-t:#6fdaa1;
+  --floor-top:#3b414b;--floor-front:#2b2f37;--floor-side:#212429;--foot:#2f343c;
+  color-scheme:dark;
+}
+.c-CRITICAL{--top:#f0545e;--front:#d1242f;--side:#9a1420}
+.c-HIGH{--top:#ff9b55;--front:#ea6a18;--side:#b04909}
+.c-MEDIUM{--top:#fbe250;--front:#e2bf12;--side:#a98c00}
+.c-LOW{--top:#80b7ea;--front:#4586c4;--side:#2b6095}
+.c-INFO{--top:#c4cbd4;--front:#98a2ae;--side:#707a87}
+.c-GO{--top:#56cf92;--front:#219f61;--side:#12713f}
+.c-CONDITIONAL_GO{--top:#fbe250;--front:#e2bf12;--side:#a98c00}
+.c-NO_GO{--top:#f0545e;--front:#d1242f;--side:#9a1420}
+.c-floor{--top:var(--floor-top);--front:var(--floor-front);--side:var(--floor-side)}
+.f-top{fill:var(--top);stroke:var(--top)}.f-front{fill:var(--front);stroke:var(--front)}.f-side{fill:var(--side);stroke:var(--side)}
+.f-top,.f-front,.f-side{stroke-width:.6;stroke-linejoin:round}
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:400 17px/1.65 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:600;letter-spacing:-.018em;text-wrap:balance}
+h1{font-size:clamp(32px,4.1vw,52px);line-height:1.12}
+h2{font-size:22px;line-height:1.3}
+h3{font-size:18px;line-height:1.4}
+a{color:var(--link);text-underline-offset:4px;text-decoration-thickness:1px}
+button{font:inherit;color:inherit}
+code,pre,.mono{font-family:var(--mono);font-size:.88em}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:4px}
+h1:focus{outline:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+.soft{color:var(--soft)}
+.sev-CRITICAL{color:var(--critical-t)}.sev-HIGH{color:var(--high-t)}.sev-MEDIUM{color:var(--medium-t)}.sev-LOW{color:var(--low-t)}.sev-INFO{color:var(--info-t)}
+.v-GO{color:var(--go-t)}.v-CONDITIONAL_GO{color:var(--medium-t)}.v-NO_GO{color:var(--critical-t)}
+.cube{flex:none;display:block}
+
+/* a physical key: it sits on its edge and goes down when pressed */
+.key{--d:5px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);
+  box-shadow:0 var(--d) 0 var(--edge);margin-bottom:var(--d);font-weight:500;font-size:16px;line-height:1.25;text-decoration:none;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.key:hover{transform:translateY(1px);box-shadow:0 calc(var(--d) - 1px) 0 var(--edge)}
+.key:active,.key.on{transform:translateY(calc(var(--d) - 1px));box-shadow:0 1px 0 var(--edge)}
+.key.gold,.key.on{background:var(--gold);color:var(--on-gold);--edge:var(--gold-edge)}
+.key.small{--d:4px;min-height:38px;padding:0 15px;font-size:14.5px;border-radius:7px}
+.keys{display:flex;flex-wrap:wrap;gap:12px}
+/* a solid plate for the one thing a view is about */
+.plate{background:var(--surface);border-radius:12px;box-shadow:0 7px 0 var(--edge);margin-bottom:7px}
+
+.brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;min-width:0;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+.brand .proj{font-weight:400;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){.wrap{padding:0 20px}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

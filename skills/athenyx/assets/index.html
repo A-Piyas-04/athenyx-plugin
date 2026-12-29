@@ -3,54 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:;">
 <title>Athenyx reports</title>
 <style>
-:root{--paper:#f5f6f8;--surface:#fff;--sunk:#eceef2;--ink:#15181d;--graphite:#4a5261;--faint:#6b7380;--rule:#d9dde3;--rule-strong:#b9c0ca;--gold:#e1c802;--link:#1f4f8f;
---critical:#c4122f;--high:#e0561b;--medium:#d29b00;--low:#4f78a8;--info:#9aa2ad;--go:#1d7a4b;--cond:#9a6a00;--nogo:#b0102a;
---display:Bahnschrift,"DIN Alternate","DIN Next","Barlow","Roboto Condensed","Arial Narrow",sans-serif;
---body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;
---mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Consolas,Menlo,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--paper:#16181c;--surface:#1e2127;--sunk:#23272e;--ink:#eceef1;--graphite:#aeb5c0;--faint:#8b93a0;--rule:#2f343c;--rule-strong:#454c57;--link:#8db8f2;
---critical:#f0485e;--high:#f47a3f;--medium:#e6b62e;--low:#7fa3d6;--info:#7c8491;--go:#5cc98d;--cond:#e8b931;--nogo:#ff6b7d;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
-a{color:var(--link);text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.mast{background:var(--surface);border-bottom:1px solid var(--rule)}
-.wrap{max-width:1160px;margin:0 auto;padding:0 32px}
-.brand{display:flex;align-items:center;gap:10px;font:600 17px var(--display);min-height:60px}
-main{padding:48px 0 96px}
-h1{font:600 clamp(36px,5vw,56px)/1.05 var(--display);margin:0;letter-spacing:-.015em}
-.state{font-size:19px;margin:14px 0 0;max-width:66ch}
-.state b{font-family:var(--display);font-weight:600}
-.latest{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:36px;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:22px 28px}
-.latest .k{color:var(--graphite);font-size:15px}
-.latest .t{font:600 24px/1.2 var(--display);margin-top:2px}
-.btn{display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:6px;background:var(--ink);color:var(--paper);font-weight:600;text-decoration:none}
-.btn:hover{background:var(--graphite)}
-h2{font:600 24px var(--display);margin:64px 0 14px}
-.runs{border-top:2px solid var(--ink)}
-.run{display:grid;grid-template-columns:150px minmax(0,1fr) 190px 150px 130px;gap:20px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
-a.run:hover{background:var(--surface)}
-.run.gone{color:var(--faint)}
-.run .d{font:600 16px var(--display)}
-.run .d span{display:block;font:400 13.5px var(--body);color:var(--graphite)}
-.run .m{font-weight:600;min-width:0}
-.run .m span{display:block;font-weight:400;color:var(--graphite);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.run .c{font:13px var(--mono);color:var(--graphite);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mini{display:flex;align-items:flex-end;gap:2px;height:30px}
-.mini i{width:7px;border-radius:1px 1px 0 0;background:var(--c)}
-.mini .none{font-size:13.5px;color:var(--graphite);align-self:center}
-.v{font:600 17px var(--display);text-align:right}
-.GO{color:var(--go)}.CONDITIONAL_GO{color:var(--cond)}.NO_GO{color:var(--nogo)}
-.foot{color:var(--graphite);font-size:14px;margin-top:32px;max-width:80ch}
-@media (max-width:860px){.wrap{padding:0 20px}.run{grid-template-columns:1fr auto;gap:6px 16px}.run .c{grid-column:1}.v{text-align:left}}
+/*__ATHENYX_THEME__*/
+.mast{padding-top:26px}
+#app{padding-top:64px;padding-bottom:88px}
+.lede{font-size:18.5px;margin-top:20px;max-width:60ch}
+.latest>div{flex:1 1 320px;max-width:62ch;overflow-wrap:anywhere}
+.latest{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;margin-top:48px;padding:32px 38px}
+.latest h2{font-size:26px;margin-top:4px}
+.list{margin-top:80px}
+.list h2{margin-bottom:18px}
+.run{display:grid;grid-template-columns:210px minmax(0,1fr) auto;gap:28px;align-items:center;padding:20px 6px;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.run .t{font-weight:500}
+a.run:hover .t{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.run .q{display:block;font-weight:400;font-size:15px;color:var(--soft);overflow-wrap:anywhere}
+.run.gone{color:var(--soft)}
+.sum{display:flex;gap:16px;align-items:center;font-size:15.5px;flex-wrap:wrap}
+.sum span{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+@media (max-width:760px){.run{grid-template-columns:1fr;gap:6px}}
 </style>
 </head>
 <body>
-<header class="mast"><div class="wrap"><div class="brand"><svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="#412201"/><rect x="6" y="7" width="16" height="3.4" rx="0.8" fill="#E1C802"/><rect x="6" y="12.3" width="11.5" height="3.4" rx="0.8" fill="#A28900"/><rect x="6" y="17.6" width="7" height="3.4" rx="0.8" fill="#806800"/></svg>Athenyx</div></div></header>
-<main><div class="wrap" id="app"></div></main>
+<header class="wrap mast"><div class="brand"><svg viewBox="0 0 28 28" width="30" height="30" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="4" fill="#412201"/><rect x="6" y="7" width="16" height="3.4" rx="0.8" fill="#E1C802"/><rect x="6" y="12.3" width="11.5" height="3.4" rx="0.8" fill="#A28900"/><rect x="6" y="17.6" width="7" height="3.4" rx="0.8" fill="#806800"/></svg>Athenyx</div></header>
+<main class="wrap" id="app"></main>
 <script id="athenyx-data" type="application/json">__ATHENYX_DATA__</script>
 <script>
 "use strict";
@@ -59,37 +36,25 @@ a.run:hover{background:var(--surface)}
   const app = document.getElementById("app");
   const h = (tag, props, ...kids) => {
     const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(props || {})) if (v !== null && v !== undefined && v !== false) { if (k === "class") e.className = v; else e.setAttribute(k, String(v)); }
-    for (const k of kids.flat(Infinity)) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    for (const [k, v] of Object.entries(props || {})) if (v !== null && v !== undefined && v !== false) e.setAttribute(k, String(v));
+    for (const k of kids.flat(Infinity)) if (k !== null && k !== undefined && k !== false) e.append(k);
     return e;
   };
-  const plural = (n, w, many) => n + " " + (n === 1 ? w : many || w + "s");
-  const day = (iso) => new Date(iso).toLocaleDateString(undefined, { dateStyle: "medium" });
-  const time = (iso) => new Date(iso).toLocaleTimeString(undefined, { timeStyle: "short" });
+  const cube = (sev) => { const t = document.createElement("template"); t.innerHTML = '<svg class="cube c-' + sev + '" width="24" height="24" viewBox="-9.5 -11 19 21" aria-hidden="true"><polygon class="f-front" points="-8.7,5 0,10 0,0 -8.7,-5"/><polygon class="f-side" points="0,10 8.7,5 8.7,-5 0,0"/><polygon class="f-top" points="0,-10 8.7,-5 0,0 -8.7,-5"/></svg>'; return t.content.firstChild; };
+  let stored = null; try { stored = localStorage.getItem("athenyx-theme"); } catch (e) {}
+  document.documentElement.setAttribute("data-theme", (stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light");
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const when = (iso) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
   const VERDICT = { GO: "Go", CONDITIONAL_GO: "Conditional go", NO_GO: "No-Go" };
-  const SEV = [["CRITICAL", "critical", 100], ["HIGH", "high", 74], ["MEDIUM", "medium", 50], ["LOW", "low", 30], ["INFO", "info", 16]];
+  const SEV = [["CRITICAL", "critical"], ["HIGH", "high"], ["MEDIUM", "medium"], ["LOW", "low"], ["INFO", "info"]];
+  const c = D.counts, open = (c.OPEN || 0) + (c.IN_PROGRESS || 0);
   document.title = "Athenyx reports for " + D.project;
-  const c = D.counts;
-  const open = (c.OPEN || 0) + (c.IN_PROGRESS || 0);
-  app.append(h("h1", null, D.project),
-    h("p", { class: "state" }, h("b", null, plural(open, "open finding")), ", " + plural(c.ACCEPTED_RISK || 0, "accepted risk") + ", " + (c.RESOLVED || 0) + " resolved and " + plural(D.decisions, "decision") + " across " + plural(D.runs.length, "report") + "."));
+  const summary = (r) => { const n = r.counts || {}; const some = SEV.filter(([k]) => n[k]); return h("div", { class: "sum" }, r.verdict ? h("b", { class: "v-" + r.verdict }, VERDICT[r.verdict]) : null, some.length ? some.map(([k, w]) => h("span", { title: n[k] + " " + w }, cube(k), h("span", { "aria-label": n[k] + " " + w }, n[k]))) : r.verdict ? null : "No findings"); };
+  app.append(h("h1", null, D.project), h("p", { class: "lede" }, open ? plural(open, "finding") + " open. " : "Nothing open. ", (c.RESOLVED || 0) + " fixed, " + plural(c.ACCEPTED_RISK || 0, "accepted risk") + ", " + plural(D.decisions, "decision") + "."));
   const latest = D.runs.find((r) => r.exists);
-  if (latest) app.append(h("div", { class: "latest" }, h("div", null, h("div", { class: "k" }, "Latest report, " + day(latest.at) + " " + time(latest.at)), h("div", { class: "t" }, latest.modeLabel + (latest.verdict ? ": " + VERDICT[latest.verdict] : ""))), h("a", { class: "btn", href: encodeURI(latest.file) }, "Open latest report")));
-  app.append(h("h2", null, "Every report, newest first"));
-  const list = h("div", { class: "runs" });
-  for (const r of D.runs) {
-    const counts = r.counts || {};
-    const bars = SEV.flatMap(([k, , ht]) => Array.from({ length: Math.min(counts[k] || 0, 20) }, () => h("i", { style: "height:" + ht + "%;--c:var(--" + k.toLowerCase() + ")" })));
-    const sevText = SEV.filter(([k]) => counts[k]).map(([k, w]) => counts[k] + " " + w).join(", ");
-    const row = h(r.exists ? "a" : "div", { class: "run" + (r.exists ? "" : " gone"), href: r.exists ? encodeURI(r.file) : null },
-      h("div", { class: "d" }, day(r.at), h("span", null, time(r.at))),
-      h("div", { class: "m" }, r.modeLabel + (r.exists ? "" : " (file deleted)"), r.text ? h("span", null, "“" + r.text + "”") : null),
-      h("div", { class: "c" }, (r.branch ? r.branch + " @ " : "") + (r.shortSha || "no git") + (r.dirty ? " +" + r.dirty : "")),
-      h("div", { class: "mini", role: "img", "aria-label": sevText || "No findings" }, bars.length ? bars : h("span", { class: "none" }, "No findings")),
-      h("div", { class: "v " + (r.verdict || "") }, r.verdict ? VERDICT[r.verdict] : ""));
-    list.append(row);
-  }
-  app.append(list, h("p", { class: "foot" }, "Each report is a separate file and is never overwritten. Advisory only: Athenyx may miss defects or raise false alarms, and it never runs your code."));
+  if (latest) app.append(h("section", { class: "plate latest" }, h("div", null, h("p", { class: "soft" }, when(latest.at)), h("h2", null, latest.text || latest.modeLabel), latest.text ? h("p", { class: "soft" }, latest.modeLabel) : null), h("a", { class: "key gold", href: encodeURI(latest.file) }, "Open the latest report")));
+  const older = D.runs.filter((r) => r !== latest);
+  if (older.length) app.append(h("section", { class: "list" }, h("h2", null, "Earlier reports"), older.map((r) => h(r.exists ? "a" : "div", { class: "run" + (r.exists ? "" : " gone"), href: r.exists ? encodeURI(r.file) : null }, h("span", { class: "soft" }, when(r.at)), h("span", null, h("span", { class: "t" }, r.modeLabel), r.text ? h("span", { class: "q" }, r.text) : null, r.exists ? null : h("span", { class: "q" }, "This file was deleted")), summary(r)))));
 })();
 </script>
 </body>

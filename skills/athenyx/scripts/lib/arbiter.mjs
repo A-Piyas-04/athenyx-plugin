@@ -2,6 +2,7 @@
 // (src/lib/review/validate.ts, dedupe.ts). The model's text is never trusted for
 // paths, line numbers or snippets: every quote is checked against the real file,
 // and the stored snippet is copied from disk (with secrets redacted).
+import { realpathSync } from 'node:fs';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { PERSONAS, ALL_PERSONAS, resolvePersonaList } from './personas.mjs';
 import { redactSecrets } from './redact.mjs';
@@ -14,6 +15,8 @@ export const MAX_EVIDENCE_SPAN = 30;
 export const REANCHOR_WINDOW = 10;
 export const MAX_FINDINGS_PER_PERSONA = 4;
 const MIN_QUOTE_CHARS = 4;
+/** A shorter quote (`const`, `return x`) appears everywhere and proves nothing, unless it is the whole line. */
+const MIN_PARTIAL_QUOTE_CHARS = 10;
 const TITLE_SIMILARITY_THRESHOLD = 0.5;
 
 // ---------------------------------------------------------------------------
@@ -31,7 +34,11 @@ const stripDiff = (q) => {
 function locateCleaned(lines, startLine, endLine, cleaned) {
   const needle = normalizeCode(cleaned);
   if (needle.length < MIN_QUOTE_CHARS || lines.length === 0) return null;
-  const matches = (s, e) => s >= 1 && e <= lines.length && s <= e && normalizeCode(lines.slice(s - 1, e).join('\n')).includes(needle);
+  const partial = needle.length >= MIN_PARTIAL_QUOTE_CHARS;
+  const matches = (s, e) => {
+    if (s < 1 || e > lines.length || s > e) return false;
+    return partial ? normalizeCode(lines.slice(s - 1, e).join('\n')).includes(needle) : lines.slice(s - 1, e).some((l) => normalizeCode(l) === needle);
+  };
   const narrow = (s, e) => {
     let a = s;
     let b = e;
@@ -73,12 +80,20 @@ export function locateQuote(lines, startLine, endLine, quote) {
 
 /** Repo-relative path from what the agent wrote (relative, absolute inside the repo, or "./x"). */
 export function toRepoPath(root, raw) {
-  const p = String(raw ?? '').trim();
+  let p = String(raw ?? '').trim();
   if (!p) return '';
+  if (process.platform === 'win32') p = p.replace(/^\/([A-Za-z])\//, '$1:/'); // Git Bash writes C:\x as /c/x
   if (isAbsolute(p) || /^[A-Za-z]:[\\/]/.test(p)) {
-    const rel = relative(resolve(root), resolve(p));
-    if (rel.startsWith('..') || isAbsolute(rel)) return '';
-    return normPath(rel);
+    const real = (x) => {
+      try {
+        return realpathSync(x);
+      } catch {
+        return resolve(x);
+      }
+    };
+    // Second try with links resolved: macOS reports /tmp as /private/tmp.
+    for (const rel of [relative(resolve(root), resolve(p)), relative(real(root), real(p))]) if (!rel.startsWith('..') && !isAbsolute(rel)) return normPath(rel);
+    return '';
   }
   return normPath(p);
 }
@@ -102,7 +117,7 @@ export function validateEvidence(items, { root, reader, sha }) {
     }
     const located = locateQuote(lines, start ?? 1, end ?? start ?? 1, item.quote ?? item.code ?? '');
     if (!located) {
-      rejected.push({ where, why: normalizeCode(item.quote).length < MIN_QUOTE_CHARS ? 'quote missing or too short' : 'quote not found in the file (copy 1–3 lines exactly)' });
+      rejected.push({ where, why: normalizeCode(item.quote ?? item.code).length < MIN_PARTIAL_QUOTE_CHARS ? 'quote missing or too short to prove anything (copy the full line)' : 'quote not found in the file (copy 1–3 lines exactly)' });
       continue;
     }
     const s = located.startLine;
@@ -128,7 +143,8 @@ export function validateEvidence(items, { root, reader, sha }) {
 // Findings
 // ---------------------------------------------------------------------------
 
-const text = (v, max = 4000) => clip(v ?? '', max);
+/** Text the AI wrote. It may have repeated a secret it saw in the code, so it goes through the same redaction. */
+export const text = (v, max = 4000) => clip(redactSecrets(v ?? '').text, max);
 const list = (v) => asArray(v).map((s) => text(s, 500)).filter(Boolean).slice(0, 6);
 const capConfidence = (value, max) => (CONFIDENCE_ORDER[value] < CONFIDENCE_ORDER[max] ? max : value);
 const PREMISE_MODES = new Set(['proposal', 'issue']);

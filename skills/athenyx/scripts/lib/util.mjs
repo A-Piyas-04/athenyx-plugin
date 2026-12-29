@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 /** Repo-relative POSIX path without "./" or trailing "/". */
 export function normPath(p) {
@@ -24,7 +24,7 @@ export const clip = (text, max) => {
 
 export function readJson(path, fallback = null) {
   if (!existsSync(path)) return fallback;
-  return JSON.parse(readFileSync(path, 'utf8'));
+  return JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, '')); // PowerShell writes a BOM
 }
 
 /** Writes JSON atomically (temp file + rename) so a crash never leaves half a ledger. */

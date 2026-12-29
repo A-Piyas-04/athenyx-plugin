@@ -1,5 +1,6 @@
 // Persona routing and the reading plan. Deterministic: no AI is spent deciding what to read.
-import { isTestPath } from './files.mjs';
+import { isGenerated, isTestPath } from './files.mjs';
+import { longestDefinition } from './hotspots.mjs';
 import { isCodePath } from './map.mjs';
 import { ALL_PERSONAS, CORE, MODES, PERSONAS, TOPIC_WORDS, mentionsAi } from './personas.mjs';
 import { selectReleasePersonas } from './release.mjs';
@@ -11,7 +12,7 @@ export const DEPTHS = {
 };
 
 const UI_STACK = ['nextjs', 'react', 'vue', 'nuxt', 'svelte', 'sveltekit', 'angular', 'astro', 'remix', 'react-native', 'expo', 'electron'];
-const DATA_STACK = ['prisma', 'drizzle', 'mongoose', 'typeorm', 'sequelize', 'knex', 'postgres', 'mysql', 'redis', 'sqlalchemy', 'django', 'supabase', 'firebase'];
+const DATA_STACK = ['prisma', 'drizzle', 'mongoose', 'typeorm', 'sequelize', 'knex', 'postgres', 'mysql', 'redis', 'sqlalchemy', 'django', 'supabase', 'firebase', 'jpa', 'laravel', 'rails', 'gorm', 'efcore', 'sqlx', 'diesel', 'ecto'];
 
 /**
  * Chooses the seated lenses. Returns [{ key, reason }] in seat order.
@@ -85,13 +86,40 @@ export function keywordsFrom(text, max = 8) {
   return out.slice(0, max);
 }
 
+/** How many other files mention each module's name: a cheap, language-neutral stand-in for "how central is this". */
+function centrality(files, reader) {
+  const stemOf = (p) => {
+    const parts = p.replace(/\.[^./]+$/, '').split('/');
+    const last = parts.pop();
+    return /^(index|mod|__init__|lib|main)$/.test(last) && parts.length ? parts.pop() : last;
+  };
+  const stems = new Map(files.map((f) => [f.path, stemOf(f.path)]));
+  const known = new Set([...stems.values()].filter((s) => s.length >= 4));
+  const counts = new Map();
+  for (const f of files) {
+    const words = new Set((reader.read(f.path) ?? '').match(/[A-Za-z_$][\w$-]*/g) ?? []);
+    for (const w of words) if (known.has(w)) counts.set(w, (counts.get(w) ?? 0) + 1);
+  }
+  return (p) => Math.max(0, (counts.get(stems.get(p)) ?? 0) - 1);
+}
+
+/** "X (L3)", "X (L9)" → "X (L3, L9)": the same reason is printed once. */
+function groupReasons(reasons) {
+  const lines = new Map();
+  for (const r of reasons) {
+    const [, label, at] = /^(.*?)(?: \((L\d+)\))?$/s.exec(r);
+    lines.set(label, [...(lines.get(label) ?? []), ...(at ? [at] : [])]);
+  }
+  return [...lines].map(([label, at]) => (at.length ? `${label} (${at.join(', ')})` : label));
+}
+
 /**
  * Builds the reading plan within a line budget.
  * Returns { items: [{ path, ranges: [[s, e]], lines, total, reasons }], plannedLines, budget, dropped }.
  */
-export function buildReadingPlan({ mode, depth, all, seated, hits, files, fileLines, reader, map, diff, keywords, recheckTargets }) {
+export function buildReadingPlan({ mode, depth, all, seated, hits, files, allFiles = files, fileLines, reader, map, diff, keywords, recheckTargets }) {
   const budget = Math.round(DEPTHS[depth].budget * (all && depth !== 'deep' ? 1.35 : 1));
-  const readable = new Set(files.map((f) => f.path));
+  const readable = new Set(allFiles.map((f) => f.path));
   const seatedSet = new Set(seated);
   const cand = new Map(); // path -> { ranges: [{s, e}], priority, reasons: [] }
   const totalOf = (p) => fileLines.get(p) ?? reader.lines(p)?.length ?? 0;
@@ -119,9 +147,10 @@ export function buildReadingPlan({ mode, depth, all, seated, hits, files, fileLi
     for (const change of changedCode.slice(0, 15)) {
       const stem = change.path.replace(/\.[^./]+$/, '').split('/').pop();
       if (!stem || stem === 'index') continue;
-      const importRe = new RegExp(String.raw`(from\s+|require\(\s*|import\s*\(\s*)['"][^'"]*[/.]${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\.[a-z]+)?['"]`);
+      const name = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const importRe = new RegExp(String.raw`(from\s+|require\(\s*|import\s*\(\s*)['"][^'"]*[/.]${name}(\.[a-z]+)?['"]|^\s*(from|import|use|using|require_relative)\b.*[\s./:\\'"]${name}\b`);
       let n = 0;
-      for (const f of files) {
+      for (const f of allFiles) {
         if (n >= 6 || f.path === change.path || !isCodePath(f.path)) continue;
         const lines = reader.lines(f.path);
         const at = lines ? lines.findIndex((l) => importRe.test(l)) : -1;
@@ -144,7 +173,7 @@ export function buildReadingPlan({ mode, depth, all, seated, hits, files, fileLi
   // Hotspot windows for seated lenses.
   for (const h of hits) {
     if (!h.path || !seatedSet.has(h.persona)) continue;
-    want(h.path, h.line - 12, h.line + 20, 20 + h.weight * 10, `${PERSONAS[h.persona].short}: ${h.label} (L${h.line})`);
+    want(h.path, h.line - (h.span ? 3 : 12), h.line + (h.span ?? 20), 20 + h.weight * 10, `${PERSONAS[h.persona].short}: ${h.label} (L${h.line})`);
   }
 
   // The developer's own words: files whose path or content mention them.
@@ -172,8 +201,7 @@ export function buildReadingPlan({ mode, depth, all, seated, hits, files, fileLi
 
   // Baseline context.
   if (mode !== 'recheck') {
-    const rootManifest = map.manifests.find((m) => !m.path.includes('/'))?.path ?? map.manifests[0]?.path;
-    if (rootManifest) whole(rootManifest, 30, 'manifest (dependencies, scripts)', 90);
+    for (const m of map.manifestPaths.filter((p) => p.split('/').length === map.manifestPaths[0].split('/').length).slice(0, 2)) whole(m, 30, 'manifest (dependencies, scripts)', 90);
     const schema = map.configFiles.find((p) => /schema\.prisma$/.test(p));
     if (schema && seatedSet.has('data_integrity')) whole(schema, 45, 'database schema', 260);
     if (seatedSet.has('devops')) {
@@ -182,7 +210,7 @@ export function buildReadingPlan({ mode, depth, all, seated, hits, files, fileLi
       if (tpl) whole(tpl.path, 33, 'documented environment', 80);
     }
     if (seatedSet.has('quality')) {
-      for (const t of map.testFiles.slice(0, 2)) want(t, 1, 60, 15, 'existing tests (style and coverage)');
+      for (const t of map.testFiles.filter((p) => files.some((f) => f.path === p)).slice(0, 2)) want(t, 1, 60, 15, 'existing tests (style and coverage)');
     }
   }
 
@@ -199,7 +227,7 @@ export function buildReadingPlan({ mode, depth, all, seated, hits, files, fileLi
       const covered = ranges.reduce((n, [s, e]) => n + e - s + 1, 0);
       // Small or mostly-covered files are cheaper to read whole than in fragments.
       const merged = total <= 150 || covered >= total * 0.7 ? [[1, total]] : ranges;
-      items.push({ path, ranges: merged, total, priority: c.priority, reasons: c.reasons, lines: merged.reduce((n, [s, e]) => n + e - s + 1, 0) });
+      items.push({ path, ranges: merged, total, priority: c.priority, reasons: groupReasons(c.reasons), lines: merged.reduce((n, [s, e]) => n + e - s + 1, 0) });
     }
     return items.sort((a, b) => b.priority - a.priority || a.lines - b.lines);
   };
@@ -209,18 +237,29 @@ export function buildReadingPlan({ mode, depth, all, seated, hits, files, fileLi
   const planned = items.reduce((n, i) => n + i.lines, 0);
   if (planned < budget * 0.5 && mode !== 'recheck' && mode !== 'changes') {
     const used = new Set(items.map((i) => i.path));
+    const source = files.filter((f) => isCodePath(f.path) && !isTestPath(f.path) && !/\.(d\.ts|config\.\w+)$|package-info\.java$/.test(f.path)).slice(0, 3000);
+    const mentions = centrality(source, reader);
     const hitCount = new Map();
     for (const h of hits) if (h.path) hitCount.set(h.path, (hitCount.get(h.path) ?? 0) + h.weight);
-    const extra = files
-      .filter((f) => isCodePath(f.path) && !isTestPath(f.path) && !used.has(f.path) && !/\.(d\.ts|config\.\w+)$/.test(f.path))
-      .sort((a, b) => (hitCount.get(b.path) ?? 0) - (hitCount.get(a.path) ?? 0) || Number(map.entryPoints.includes(b.path)) - Number(map.entryPoints.includes(a.path)) || a.size - b.size);
+    const worth = (f) => {
+      const total = totalOf(f.path);
+      return Math.min(mentions(f.path), 12) + 2 * Math.min(hitCount.get(f.path) ?? 0, 6) + Math.min(total, 400) / 80
+        + (map.entryPoints.includes(f.path) ? 6 : 0) + (/(^|\/)(core|domain|services?|controllers?|handlers?|lib|models?)\//i.test(f.path) ? 2 : 0)
+        - (total < 15 ? 12 : 0) - (/(^|\/)(examples?|samples?|docs?|demo|benchmarks?|scripts|playground)\//i.test(f.path) ? 10 : 0) - (/\.(sql|sh|bash)$/.test(f.path) ? 6 : 0);
+    };
+    const extra = source
+      .filter((f) => !used.has(f.path) && totalOf(f.path) > 0 && !isGenerated(reader.lines(f.path)))
+      .map((f) => ({ ...f, worth: worth(f) }))
+      .sort((a, b) => b.worth - a.worth || a.path.localeCompare(b.path));
     let room = budget * 0.85 - planned;
     for (const f of extra) {
       if (room <= 40) break;
       const total = totalOf(f.path);
       const take = Math.min(total, 150);
-      if (take === 0) continue;
-      want(f.path, 1, take, 5, map.entryPoints.includes(f.path) ? 'entry point' : 'core module');
+      // In a long file, start where the code starts instead of at the licence and imports.
+      const longest = total > 220 ? longestDefinition(reader.lines(f.path)) : null;
+      const from = longest && longest.line > 40 ? longest.line - 3 : 1;
+      want(f.path, from, from + take - 1, 5, map.entryPoints.includes(f.path) ? 'entry point' : 'core module');
       room -= take;
     }
     items = finalize();

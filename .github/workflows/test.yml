@@ -5,18 +5,40 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        # 18 is the floor the CLI supports; Windows catches path handling.
+        # 18 is the oldest version the CLI supports. Windows and macOS catch path handling.
         os: [ubuntu-latest, windows-latest]
-        node: ['18', '22']
+        node: ['18', '22', '24', '26']
+        include:
+          - os: macos-latest
+            node: '24'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
       - run: node test/run.mjs
+
+  package:
+    # What people get from npx: pack it, install the tarball somewhere else, and use it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm pack --pack-destination "$RUNNER_TEMP"
+      - name: Install and run the packed copy
+        run: |
+          mkdir "$RUNNER_TEMP/app" && cp -r test/fixture/. "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          npx -y "$RUNNER_TEMP"/athenyx-*.tgz install claude --project
+          node .claude/skills/athenyx/scripts/athenyx.mjs doctor
+          node .claude/skills/athenyx/scripts/athenyx.mjs scan health --depth quick
