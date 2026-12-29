@@ -342,7 +342,7 @@ test('odd folder names work, and opening a report never runs part of its path', 
 
 test('every manifest carries the same version, and the skill folder is complete', () => {
   const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-  for (const f of ['package.json', 'plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json', 'gemini-extension.json']) assert.equal(JSON.parse(read(f)).version, VERSION, f);
+  for (const f of ['package.json', 'plugin.json', '.claude-plugin/plugin.json', 'gemini-extension.json']) assert.equal(JSON.parse(read(f)).version, VERSION, f);
   assert.match(read('skills/athenyx/SKILL.md'), new RegExp(`version: "${VERSION}"`));
   assert.ok(read('CHANGELOG.md').includes(`## ${VERSION} `), 'the changelog has an entry for this version');
   for (const f of ['report.html', 'index.html', 'theme.css', 'lexend.woff2', 'LEXEND-OFL.txt']) assert.ok(existsSync(join(ROOT, 'skills/athenyx/assets', f)), f);

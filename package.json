@@ -9,15 +9,12 @@
   "files": [
     "skills/",
     ".claude-plugin/",
-    ".antigravity-plugin/",
     "plugin.json",
     "gemini-extension.json",
     "commands/",
-    "assets/",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18"

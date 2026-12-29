@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/icon.png" width="84" alt=""></p>
+<p align="center"><img src=".claude-plugin/icon.png" width="84" alt=""></p>
 <h1 align="center">Athenyx</h1>
 <p align="center"><b>Code review for your whole project, inside the AI tool you already use.</b></p>
 <p align="center">
@@ -310,6 +310,6 @@ It's a second opinion, not a guarantee. It reads code and never runs it, so it c
 
 ## Contributing
 
-Bug reports, false alarms and small fixes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md). What changed in each version is in the [changelog](CHANGELOG.md).
+Bug reports, false alarms and small fixes are welcome: see [CONTRIBUTING.md](.github/CONTRIBUTING.md). To report a security problem, see [SECURITY.md](.github/SECURITY.md). What changed in each version is in the [changelog](CHANGELOG.md).
 
-[MIT licensed](LICENSE). The reports use the [Lexend](https://github.com/googlefonts/lexend) typeface ([OFL](THIRD_PARTY_NOTICES.md)).
+[MIT licensed](LICENSE). The reports use the [Lexend](https://github.com/googlefonts/lexend) typeface ([OFL](skills/athenyx/assets/LEXEND-OFL.txt)).

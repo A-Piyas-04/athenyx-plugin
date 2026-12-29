@@ -16,7 +16,7 @@ claude --plugin-dir .             # try your copy in Claude Code
 
 ## Where things are
 
-`skills/athenyx/` is the whole product. The manifests around it only point there. [How it works](docs/how-it-works.md) explains each file.
+`skills/athenyx/` is the whole product. The manifests around it only point there. [How it works](../docs/how-it-works.md) explains each file.
 
 | To change | Edit |
 |---|---|

@@ -76,7 +76,7 @@ In plain words:
 | `skills/athenyx/scripts/` | The **small program** (written in JavaScript, runs on Node.js). It does all the parts that must be exact: finding files, picking what to read, checking quotes, keeping the history, writing the report. | The kitchen scale and timer. They don't cook, but they're never wrong. |
 | `skills/athenyx/assets/` | The **report template**: an HTML page with an empty slot, its colours and its typeface. The program pours the results into that slot. | A blank form waiting to be filled in. |
 | `skills/athenyx/references/` | **Extra notes** the AI may open only if the instructions leave a question unanswered. | The appendix at the back of a manual. |
-| `.claude-plugin/`, `plugin.json`, `.antigravity-plugin/`, `gemini-extension.json`, `commands/`, `package.json` | **Labels** so that each AI tool's store (marketplace) can find and install the product. All of them point at the same `skills/athenyx/` folder. | Different shop signs above the same shop. |
+| `.claude-plugin/`, `plugin.json`, `gemini-extension.json`, `commands/`, `package.json` | **Labels** so that each AI tool's store (marketplace) can find and install the product. All of them point at the same `skills/athenyx/` folder. | Different shop signs above the same shop. |
 | `test/fixture/` | A small **fake bill-splitting app** with bugs planted on purpose. The tests check that Athenyx finds them. | A practice house with known faults, used to train inspectors. |
 | `test/`, `.github/workflows/` | The automatic tests, run on every change, on Windows, macOS and Linux. | Quality control at the factory. |
 

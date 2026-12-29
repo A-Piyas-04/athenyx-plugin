@@ -188,13 +188,12 @@ def structure():
     p.text(30, 112, "Labels for each AI tool", 21, 600)
     labels = [
         (".claude-plugin/", "Claude Code"),
-        ("plugin.json", "Copilot, Codex and others"),
-        (".antigravity-plugin/", "Google Antigravity"),
+        ("plugin.json", "Antigravity, Copilot, others"),
         ("gemini-extension.json", "Gemini CLI, with commands/"),
         ("package.json", "lets one npx command install it"),
     ]
     for i, (head, body) in enumerate(labels):
-        p.block(30, 134 + i * 104, 290, 78, "white", head, [body], head_size=20, size=17, depth=11, pad=16)
+        p.block(30, 134 + i * 130, 290, 96, "white", head, [body], head_size=20, size=17, depth=11, pad=16)
     p.arrow([(352, 378), (404, 378)], "gold", t=22, head=30, depth=9)
     p.block(420, 90, 450, 560, "umber", "skills/athenyx/", ["This folder is the whole product."], depth=18, pad=24, head_size=28)
     inner = [
