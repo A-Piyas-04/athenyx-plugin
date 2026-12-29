@@ -32,6 +32,10 @@
 - `athenyx-reports/` and `.athenyx/` keep themselves out of git unless you opt in.
 - The skill asks for less: it may read, write inside `.athenyx/` and run its own program, instead of any Node command.
 
+### Removed
+
+- The Gemini CLI extension. `install gemini` still adds the `/athenyx` command.
+
 ## 1.0.0 — 2026-11-27
 
 First release.

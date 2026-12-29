@@ -169,6 +169,11 @@ test('other languages: stack, tests and risky lines are found', () => {
   const rules = new Set(hits.map((h) => h.rule));
   for (const id of ['deserialize', 'sql-glued', 'mutable-default', 'gha-injection', 'gha-pr-target']) assert.ok(rules.has(id), `${id} in ${[...rules]}`);
   assert.ok(!rules.has('eval') && !rules.has('no-tests'));
+  // Values passed separately ($1) are the safe way; a variable inside the text is not.
+  put(dir, 'src/safe.ts', `await query("update orders set status = 'paid' where id = $1", [id]);\n`);
+  put(dir, 'src/glued.php', '<?php $db->query("UPDATE orders SET paid = 1 WHERE id = $id");\n');
+  const glued = scanHotspots(listFiles(dir).files, createReader(dir), map).hits.filter((h) => h.rule === 'sql-glued').map((h) => h.path);
+  assert.ok(glued.includes('src/glued.php') && !glued.includes('src/safe.ts'), glued.join());
   for (const p of ['src/test/java/com/x/OwnerTests.java', 'pkg/a_test.go', 'spec/user_spec.rb', 'App.Tests/CartTests.cs']) assert.ok(isTestPath(p), p);
   assert.ok(!isTestPath('src/latest.ts'));
 });
@@ -342,7 +347,7 @@ test('odd folder names work, and opening a report never runs part of its path', 
 
 test('every manifest carries the same version, and the skill folder is complete', () => {
   const read = (f) => readFileSync(join(ROOT, f), 'utf8');
-  for (const f of ['package.json', 'plugin.json', '.claude-plugin/plugin.json', 'gemini-extension.json']) assert.equal(JSON.parse(read(f)).version, VERSION, f);
+  for (const f of ['package.json', 'plugin.json', '.claude-plugin/plugin.json']) assert.equal(JSON.parse(read(f)).version, VERSION, f);
   assert.match(read('skills/athenyx/SKILL.md'), new RegExp(`version: "${VERSION}"`));
   assert.ok(read('CHANGELOG.md').includes(`## ${VERSION} `), 'the changelog has an entry for this version');
   for (const f of ['report.html', 'index.html', 'theme.css', 'lexend.woff2', 'LEXEND-OFL.txt']) assert.ok(existsSync(join(ROOT, 'skills/athenyx/assets', f)), f);

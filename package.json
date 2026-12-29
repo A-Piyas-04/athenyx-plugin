@@ -10,8 +10,6 @@
     "skills/",
     ".claude-plugin/",
     "plugin.json",
-    "gemini-extension.json",
-    "commands/",
     "README.md",
     "CHANGELOG.md",
     "LICENSE"

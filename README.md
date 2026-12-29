@@ -154,9 +154,7 @@ If it doesn't appear in the terminal version, type `/skills reload`.
 <details>
 <summary><b>Gemini CLI</b></summary>
 
-**As a command.** The command in step 1.
-
-**As an extension:** `gemini extensions install https://github.com/A-Piyas-04/athenyx-plugin`
+The command in step 1. It adds the skill to `~/.agents/skills` and an `/athenyx` command to Gemini.
 
 Google has moved most personal accounts from Gemini CLI to Antigravity. If yours was moved, follow the Antigravity steps.
 
@@ -195,7 +193,6 @@ In Gemini CLI, a copy made by hand has no `/athenyx` command. Ask "Run an Atheny
 | The `npx` command | Run it again | The same command with `uninstall` in place of `install` |
 | Claude Code plugin | `claude plugin marketplace update athenyx-plugins`<br>`claude plugin update athenyx@athenyx-plugins` | `claude plugin uninstall athenyx@athenyx-plugins` |
 | Copilot plugin | `copilot plugin update athenyx` | `copilot plugin uninstall athenyx` |
-| Gemini extension | `gemini extensions update athenyx` | `gemini extensions uninstall athenyx` |
 | By hand | Copy the new folder over the old one | Delete the folder |
 
 ## Your first review

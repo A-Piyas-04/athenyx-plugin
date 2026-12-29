@@ -16,9 +16,9 @@ const LOOP = /\bfor\s*\(|\bwhile\s*\(|\.(forEach|map|flatMap|reduce)\s*\(|^\s*fo
 const ROUTE_FILE = /(^|\/)(app\/(.+\/)?route\.(t|j)sx?|pages\/api\/.+\.(t|j)sx?|api\/.+\.(t|j)s|routes?\/.+\.(t|j)s|controllers?\/.+\.(t|j)s|[^/]+\.controller\.(t|j)s|views\.py|(routers?|routes|endpoints)\/.+\.py|handlers?\/.+\.(t|j)s|server\/.+\.(t|j)s|handlers?\/.+\.go|[^/]*(Controller|Resource)\.(java|kt|cs|php)|controllers\/.+\.rb)$/;
 const SECRET_ASSIGNMENT = /[A-Za-z0-9_]*(?:password|passwd|secret|api[_-]?key|token)[A-Za-z0-9_]*["']?\s*[:=]\s*(["'])[^"'\s]{8,}\1/i;
 const SQL = String.raw`(?:SELECT\s.+?\sFROM|INSERT\s+INTO|UPDATE\s+\S+\s+SET|DELETE\s+FROM)\b`;
-/** SQL text glued to a value: "… " + id, "… " . $id, f"… {id}", $"… {id}", "… $id", Sprintf("… %s"). */
+/** SQL text glued to a value: "… " + id, "… " . $id, f"… {id}", $"… {id}", "… $id", Sprintf("… %s"). A numbered placeholder ($1) is the safe way and does not count. */
 const SQL_GLUED = new RegExp(
-  String.raw`["']\s*${SQL}[^"']*["']\s*(?:\+|\.\s*\$|%\s*[\w(])|\bf["']+\s*${SQL}[^"']*\{|\$@?"\s*${SQL}[^"]*\{|"\s*${SQL}[^"]*\$\{?\w|[Ss]printf\(\s*["\`]\s*${SQL}[^"\`]*%[sv]`,
+  String.raw`["']\s*${SQL}[^"']*["']\s*(?:\+|\.\s*\$|%\s*[\w(])|\bf["']+\s*${SQL}[^"']*\{|\$@?"\s*${SQL}[^"]*\{|"\s*${SQL}[^"]*\$\{?[A-Za-z_]|[Ss]printf\(\s*["\`]\s*${SQL}[^"\`]*%[sv]`,
   'i',
 );
 const PY = /\.py$/;
