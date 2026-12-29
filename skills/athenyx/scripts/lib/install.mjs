@@ -12,29 +12,36 @@ const MARKER = '.athenyx-install.json';
 const PLACEHOLDER = '${CLAUDE_SKILL_DIR}';
 const GEMINI_SIGNATURE = 'Athenyx review board';
 
-export const INSTALL_TARGETS = ['claude', 'agents', 'codex', 'cursor', 'copilot', 'antigravity', 'gemini', 'all'];
+export const INSTALL_TARGETS = ['claude', 'agents', 'codex', 'cursor', 'copilot', 'windsurf', 'antigravity', 'gemini', 'all'];
 
-/** Where each target looks. `agents` (~/.agents/skills) is read by Codex, Cursor, Copilot, Gemini CLI and Devin/Windsurf. */
+/**
+ * Where each target looks. `agents` (~/.agents/skills) is read by Codex, Cursor, Gemini CLI and Windsurf/Devin.
+ * Copilot has its own folders: they are the only ones documented for every place Copilot runs.
+ */
 function destinations(target, project, cwd) {
   const home = homedir();
   const user = {
     claude: [{ kind: 'skill', dir: join(home, '.claude', 'skills', 'athenyx'), note: 'Claude Code → /athenyx' }],
-    agents: [{ kind: 'skill', dir: join(home, '.agents', 'skills', 'athenyx'), note: 'Codex ($athenyx), Cursor, Copilot, Gemini CLI, Windsurf/Devin → /athenyx' }],
+    agents: [{ kind: 'skill', dir: join(home, '.agents', 'skills', 'athenyx'), note: 'Codex ($athenyx), Cursor, Gemini CLI, Windsurf/Devin → /athenyx' }],
+    copilot: [{ kind: 'skill', dir: join(home, '.copilot', 'skills', 'athenyx'), note: 'GitHub Copilot → /athenyx' }],
     antigravity: [{ kind: 'skill', dir: join(home, '.gemini', 'config', 'skills', 'athenyx'), note: 'Antigravity → /athenyx' }],
     gemini: [{ kind: 'command', file: join(home, '.gemini', 'commands', 'athenyx.toml'), note: 'Gemini CLI → /athenyx' }],
   };
   const proj = {
     // Claude Code fills the placeholder in itself; other tools run commands from the project root.
     claude: [{ kind: 'skill', dir: join(cwd, '.claude', 'skills', 'athenyx'), shown: PLACEHOLDER, note: 'Claude Code (this project) → /athenyx' }],
-    agents: [{ kind: 'skill', dir: join(cwd, '.agents', 'skills', 'athenyx'), shown: '.agents/skills/athenyx', note: 'Codex, Cursor, Copilot, Gemini CLI, Antigravity, Windsurf (this project)' }],
+    agents: [{ kind: 'skill', dir: join(cwd, '.agents', 'skills', 'athenyx'), shown: '.agents/skills/athenyx', note: 'Codex, Cursor, Gemini CLI, Antigravity, Windsurf (this project)' }],
+    copilot: [{ kind: 'skill', dir: join(cwd, '.github', 'skills', 'athenyx'), shown: '.github/skills/athenyx', note: 'GitHub Copilot (this project)' }],
     antigravity: [{ kind: 'skill', dir: join(cwd, '.agents', 'skills', 'athenyx'), shown: '.agents/skills/athenyx', note: 'Antigravity (this project)' }],
     gemini: [{ kind: 'command', file: join(cwd, '.gemini', 'commands', 'athenyx.toml'), note: 'Gemini CLI (this project) → /athenyx' }],
   };
   const table = project ? proj : user;
-  const alias = { codex: 'agents', cursor: 'agents', copilot: 'agents' }[target] ?? target;
+  const alias = { codex: 'agents', cursor: 'agents', windsurf: 'agents', devin: 'agents' }[target] ?? target;
   let picked;
   if (alias === 'all') {
     picked = [...table.claude, ...table.agents, ...table.antigravity];
+    // Only for people who use it, or an unused .copilot or .github folder would appear.
+    if (existsSync(join(home, '.copilot'))) picked.push(...table.copilot);
     if (existsSync(join(project ? cwd : home, '.gemini'))) picked.push(...table.gemini.map((g) => ({ ...g, needsSkill: true })));
   } else if (alias === 'gemini') picked = [...table.agents, ...table.gemini];
   else picked = table[alias];

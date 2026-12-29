@@ -39,6 +39,6 @@ jobs:
       - name: Install and run the packed copy
         run: |
           mkdir "$RUNNER_TEMP/app" && cp -r test/fixture/. "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
-          npx -y "$RUNNER_TEMP"/athenyx-*.tgz install claude --project
+          npx -y --package "$(ls "$RUNNER_TEMP"/athenyx-*.tgz)" athenyx install claude --project
           node .claude/skills/athenyx/scripts/athenyx.mjs doctor
           node .claude/skills/athenyx/scripts/athenyx.mjs scan health --depth quick

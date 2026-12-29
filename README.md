@@ -1,60 +1,217 @@
-# Athenyx
+<p align="center"><img src="assets/icon.png" width="84" alt=""></p>
+<h1 align="center">Athenyx</h1>
+<p align="center"><b>Code review for your whole project, inside the AI tool you already use.</b></p>
+<p align="center">
+  <a href="https://github.com/A-Piyas-04/athenyx-plugin/actions/workflows/test.yml"><img src="https://github.com/A-Piyas-04/athenyx-plugin/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4a2805" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/node-18%2B-157a45" alt="Node 18 or newer">
+  <img src="https://img.shields.io/badge/dependencies-none-157a45" alt="No dependencies">
+</p>
+<p align="center">
+  <a href="#install">Install</a> &nbsp; <a href="#your-first-review">First review</a> &nbsp; <a href="#commands">Commands</a> &nbsp; <a href="#the-report">The report</a> &nbsp; <a href="#how-it-works">How it works</a> &nbsp; <a href="#problems">Problems</a>
+</p>
 
-**Code review for your whole project, inside the AI tool you already use.** Type `/athenyx`. A few minutes later a report opens in your browser with the problems that matter most, the exact lines that prove them, and the ways to fix each one.
+Type `/athenyx`. A few minutes later a report opens in your browser with the problems that matter most, the exact lines that prove them, and the ways to fix each one.
 
 ![The report's first page: a headline, a short summary, and one solid block per problem](docs/screenshots/overview.png)
 
 - **Proof or it's dropped.** Every finding must quote your code. A program, not an AI, looks each quote up in your files and removes what it can't find.
 - **It reads a little, not everything.** Quick checks pick the risky lines first, so the AI reads those instead of your whole repository.
 - **It remembers.** Findings keep their number (`ATX-001`) from one review to the next. A fix only counts when the code really changed.
-- **It advises, you decide.** It never edits, commits, runs or installs anything in your project.
-- **Nothing to sign up for.** No API key, no account, no server. Works with Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini CLI and Windsurf.
+- **It advises, you decide.** A review never edits, commits, runs or installs anything in your project.
+- **Nothing to sign up for.** No API key, no account, no server. It uses the AI plan you already have.
 
 ## Install
 
-You need [Node.js](https://nodejs.org) 18 or newer. Run this in a terminal:
+**You need** [Node.js](https://nodejs.org) 18 or newer and [Git](https://git-scm.com). No Git? Use the [manual install](#install-by-hand).
 
-```sh
-npx -y github:A-Piyas-04/athenyx-plugin install all
-```
+### 1. Run one command
 
-Reload your AI tool, open a project, and type `/athenyx` (in Codex: `$athenyx`). That's it.
+Open any terminal and run the line for your tool. Only the last word changes.
 
-To install for one tool, replace `all` with `claude`, `codex`, `cursor`, `copilot`, `antigravity` or `gemini`. Add `--project` to put it in the current project only; you can commit that folder so your team gets it too. Run the same command again to update, or use `uninstall` in place of `install` to remove it.
-
-<details>
-<summary><b>Install as a plugin instead</b> (from each tool's own marketplace)</summary>
-
-| Tool | Install | Then type |
+| Your tool | Run this | Then type |
 |---|---|---|
-| Claude Code | `claude plugin marketplace add A-Piyas-04/athenyx-plugin`<br>`claude plugin install athenyx@athenyx-plugins` | `/athenyx:athenyx` |
-| Codex | `codex plugin marketplace add A-Piyas-04/athenyx-plugin`, then `/plugins` | `$athenyx:athenyx` |
-| GitHub Copilot | `copilot plugin marketplace add A-Piyas-04/athenyx-plugin`<br>`copilot plugin install athenyx@athenyx-plugins` | `/athenyx`, or pick it from the `/` menu |
-| Antigravity | `agy plugin install https://github.com/A-Piyas-04/athenyx-plugin` | `/athenyx` |
-| Gemini CLI | `gemini extensions install https://github.com/A-Piyas-04/athenyx-plugin` | `/athenyx` |
-| Windsurf / Devin | `devin plugins install https://github.com/A-Piyas-04/athenyx-plugin` | `/athenyx:athenyx` |
+| **Claude Code** | `npx -y github:A-Piyas-04/athenyx-plugin install claude` | `/athenyx` |
+| **Cursor** (Grok Build) | `npx -y github:A-Piyas-04/athenyx-plugin install cursor` | `/athenyx` |
+| **Codex** | `npx -y github:A-Piyas-04/athenyx-plugin install codex` | `$athenyx` |
+| **GitHub Copilot** | `npx -y github:A-Piyas-04/athenyx-plugin install copilot` | `/athenyx` |
+| **Antigravity** | `npx -y github:A-Piyas-04/athenyx-plugin install antigravity` | `/athenyx` |
+| **Windsurf / Devin** | `npx -y github:A-Piyas-04/athenyx-plugin install windsurf` | `/athenyx` |
+| **Gemini CLI** | `npx -y github:A-Piyas-04/athenyx-plugin install gemini` | `/athenyx` |
+| Several of these | `npx -y github:A-Piyas-04/athenyx-plugin install all` | as above |
 
-- **Claude Code in VS Code or the desktop app:** the terminal commands above work for them too, because they share the same settings. In VS Code you can also type `/plugins` in the chat box.
-- **Codex in an IDE:** plugins don't load there. Use `install codex`.
-- **Cursor:** use `install cursor`, which puts the skill where Cursor looks for it.
-- **Plugin updates** are manual in Claude Code unless you turn on auto-update for the marketplace: `claude plugin update athenyx@athenyx-plugins`.
-- **The [skills](https://github.com/vercel-labs/skills) installer** also works, and needs Node 22.20 or newer: `npx skills add A-Piyas-04/athenyx-plugin`.
+### 2. Reload your tool and type the command
+
+Start a new session (or reload the window), open your project, and type `/athenyx`.
+
+This installs Athenyx **for you, in every project**. To install it **in one project only**, run the command inside that project and add `--project`. You can commit the folder it creates, so everyone on your team gets it.
+
+Not sure yet? Add `--dry-run` to see what it would write, without writing anything.
+
+### Terminal, editor or app?
+
+One install covers all of these for the same tool. You don't need to repeat it for each one.
+
+| Tool | Terminal | Editor | Desktop app | Cloud |
+|---|---|---|---|---|
+| **Claude Code** | Yes | Yes: VS Code, JetBrains | Yes: Code tab, local sessions | Yes, with `--project` and the folder committed |
+| **Cursor** | Yes | Yes | Yes | Not tested |
+| **Codex** | Yes | Yes | Yes | Not tested |
+| **GitHub Copilot** | Yes | Yes: VS Code | n/a | Not tested |
+| **Antigravity** | Yes | Yes | Yes | n/a |
+| **Windsurf / Devin** | Yes | Yes | Yes | Not tested |
+
+Athenyx has been run for real in Claude Code. For the other tools, these steps follow each tool's own documentation. If one is wrong, please [tell us](https://github.com/A-Piyas-04/athenyx-plugin/issues/new/choose).
+
+Plain chat windows, such as the Claude or ChatGPT chat page, can't run it: they can't read your project or run Node.
+
+### Other ways to install
+
+Open your tool for every route it offers. Pick **one** route, or the command shows up twice.
+
+<details>
+<summary><b>Claude Code</b>: terminal, VS Code, JetBrains, desktop app, cloud</summary>
+
+**As a skill** (you type `/athenyx`). The command in step 1. It works in the terminal, the VS Code extension, JetBrains and local sessions of the desktop app, because they all read `~/.claude/skills`.
+
+**As a plugin** (you type `/athenyx:athenyx`). Choose where you want to do it:
+
+| Where | Steps |
+|---|---|
+| Terminal | `claude plugin marketplace add A-Piyas-04/athenyx-plugin`<br>`claude plugin install athenyx@athenyx-plugins` |
+| Inside a Claude Code session | `/plugin marketplace add A-Piyas-04/athenyx-plugin`<br>`/plugin install athenyx@athenyx-plugins`<br>`/reload-plugins` |
+| VS Code extension | 1. Type `/plugins` in the prompt box.<br>2. Open **Marketplaces** and add `A-Piyas-04/athenyx-plugin`.<br>3. Open **Plugins**, find Athenyx and click **Install**. |
+| Desktop app (Code tab) | 1. In a local session, run the `/plugin marketplace add` line above.<br>2. Click **+** next to the prompt box, then **Add plugins**.<br>3. Choose Athenyx. |
+
+**In the cloud** (claude.ai/code). Cloud sessions don't see what's on your computer, so put the skill in the repository: run `npx -y github:A-Piyas-04/athenyx-plugin install claude --project`, then commit `.claude/skills/athenyx`.
 
 </details>
 
 <details>
-<summary><b>It doesn't show up?</b></summary>
+<summary><b>Cursor</b>: app and terminal</summary>
 
-1. Reload the tool, or start a new session.
-2. Run `npx -y github:A-Piyas-04/athenyx-plugin doctor` in your project. It checks Node, git, write access and which copies are installed.
-3. Installed with `--project` and still missing? Install it for your user instead: leave `--project` out.
-4. Still stuck? [Open an issue](https://github.com/A-Piyas-04/athenyx-plugin/issues/new/choose) with what `doctor` printed.
+Cursor's newer versions are called Grok Build. The steps are the same.
+
+1. Run `npx -y github:A-Piyas-04/athenyx-plugin install cursor`. It writes to `~/.agents/skills`, which both the app and the terminal version read.
+2. Reload the window: open the command palette and choose **Developer: Reload Window**.
+3. In the Agent chat, type `/` and choose `athenyx`.
+
+If you already installed it for Claude Code, look for it under `/` first: Cursor also reads Claude's skill folder.
 
 </details>
 
-## Use
+<details>
+<summary><b>Codex</b>: terminal, editor extension, app</summary>
 
-Start with `/athenyx`. These are the others you'll use most:
+**As a skill** (you type `$athenyx`). The command in step 1. It writes to `~/.agents/skills`. This is the only route for the editor extension, which doesn't support plugins.
+
+**As a plugin** (you type `$athenyx:athenyx`):
+
+1. In a terminal: `codex plugin marketplace add A-Piyas-04/athenyx-plugin`
+2. Start `codex`, type `/plugins`, and install Athenyx.
+3. Start a new session.
+
+If the skill doesn't appear, type `/skills` to see the list, or restart Codex.
+
+</details>
+
+<details>
+<summary><b>GitHub Copilot</b>: VS Code and terminal</summary>
+
+**As a skill.** The command in step 1. It writes to `~/.copilot/skills`, or to `.github/skills` with `--project`.
+
+**As a plugin:**
+
+| Where | Steps |
+|---|---|
+| VS Code | 1. Open the command palette and run **Chat: Install Plugin from Source**.<br>2. Enter `https://github.com/A-Piyas-04/athenyx-plugin`. |
+| Terminal | `copilot plugin marketplace add A-Piyas-04/athenyx-plugin`<br>`copilot plugin install athenyx@athenyx-plugins` |
+
+In the chat, switch to **Agent**, type `/` and choose `athenyx`.
+
+</details>
+
+<details>
+<summary><b>Antigravity</b>: app, editor, terminal</summary>
+
+**As a skill.** The command in step 1. It writes to `~/.gemini/config/skills`, which the app, the editor and the terminal version all read.
+
+**As a plugin:** `agy plugin install https://github.com/A-Piyas-04/athenyx-plugin`
+
+If it doesn't appear in the terminal version, type `/skills reload`.
+
+</details>
+
+<details>
+<summary><b>Windsurf / Devin</b></summary>
+
+**As a skill.** The command in step 1. It writes to `~/.agents/skills`.
+
+**As a plugin** (you type `/athenyx:athenyx`): `devin plugins install https://github.com/A-Piyas-04/athenyx-plugin`
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+**As a command.** The command in step 1.
+
+**As an extension:** `gemini extensions install https://github.com/A-Piyas-04/athenyx-plugin`
+
+Google has moved most personal accounts from Gemini CLI to Antigravity. If yours was moved, follow the Antigravity steps.
+
+</details>
+
+<details>
+<summary><b>Any other tool that supports skills</b></summary>
+
+`npx skills add A-Piyas-04/athenyx-plugin` uses the open [skills](https://github.com/vercel-labs/skills) installer, asks which tools you have, and needs Node 22.20 or newer.
+
+</details>
+
+### Install by hand
+
+No Git and no `npx`. You still need Node.
+
+1. On this page, click **Code**, then **Download ZIP**, and unzip it.
+2. Copy the folder `skills/athenyx` into your tool's skill folder, from the table below. Create that folder if it isn't there.
+3. Check that you now have, for example, `~/.claude/skills/athenyx/SKILL.md`. Then reload your tool.
+
+| Tool | For every project | For one project |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Cursor, Codex, Windsurf, Gemini CLI | `~/.agents/skills/` | `.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` | `.github/skills/` |
+| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` |
+
+In Gemini CLI, a copy made by hand has no `/athenyx` command. Ask "Run an Athenyx health review" instead.
+
+`~` is your user folder: `C:\Users\you` on Windows, `/Users/you` on a Mac, `/home/you` on Linux.
+
+### Update or remove
+
+| You installed with | Update | Remove |
+|---|---|---|
+| The `npx` command | Run it again | The same command with `uninstall` in place of `install` |
+| Claude Code plugin | `claude plugin marketplace update athenyx-plugins`<br>`claude plugin update athenyx@athenyx-plugins` | `claude plugin uninstall athenyx@athenyx-plugins` |
+| Copilot plugin | `copilot plugin update athenyx` | `copilot plugin uninstall athenyx` |
+| Gemini extension | `gemini extensions update athenyx` | `gemini extensions uninstall athenyx` |
+| By hand | Copy the new folder over the old one | Delete the folder |
+
+## Your first review
+
+1. Open your project in your AI tool and type `/athenyx`. Small AI plan? Type `/athenyx health --depth quick`.
+2. Your tool may ask before it runs `node … athenyx.mjs`. That's the program that picks the lines and checks the quotes. Allow it.
+3. Wait a few minutes. The report opens in your browser.
+4. Click **Start with the first one**. Read the problem, then open **The fix**.
+5. Click **Copy a prompt for this fix** and paste it into your AI tool. Look over the change it makes.
+6. Type `/athenyx recheck ATX-001`. It reads the code again and marks the finding fixed only if the code really changed.
+
+## Commands
+
+In Codex, type `$athenyx` instead of `/athenyx`. If you installed a plugin, use the longer name shown in the [install section](#other-ways-to-install).
+
+Start with the first one. The others are there when you need them.
 
 | Type | You get |
 |---|---|
@@ -124,6 +281,28 @@ The specialists are checklists that one AI applies in a single read, not nine se
 Athenyx makes no network requests. Your AI tool sends its own model the reading list and the lines it reads, as it does with any other request.
 
 Secret files such as `.env` and keys are never opened, and anything that looks like a password or key is blanked out before it's shown or saved. Reports can describe holes you haven't fixed yet, so `athenyx-reports/` and `.athenyx/` keep themselves out of git. To share findings with your team, edit `.athenyx/.gitignore` as its comment says.
+
+## Problems
+
+| What you see | What to do |
+|---|---|
+| `/athenyx` isn't in the list | Start a new session or reload the window. In Claude Code, `/reload-skills` also works. In Codex, type `/skills` to see the list. |
+| Still not there | Ask in plain words: "Run an Athenyx health review". If the tool doesn't know Athenyx, it reads skills from another folder: see [install by hand](#install-by-hand). |
+| Installed with `--project`, but it's missing | Not every tool reads project folders everywhere. Run the install again without `--project`. |
+| It's listed twice | You have two copies, for example a skill and a plugin. [Remove one](#update-or-remove). |
+| PowerShell says running scripts is disabled | Type `npx.cmd` instead of `npx`. |
+| `npx` or `node` isn't found | Install [Node.js](https://nodejs.org), then open a new terminal. |
+| `npx` stops with an error about `git` | Install [Git](https://git-scm.com), or [install by hand](#install-by-hand). |
+| You work in WSL | WSL has its own user folder. Run the install inside WSL. |
+| The report didn't open | Open `athenyx-reports/index.html` in your browser. |
+
+For anything else, run this in your project. It checks Node, Git, write access and which copies are installed:
+
+```sh
+npx -y github:A-Piyas-04/athenyx-plugin doctor
+```
+
+Then [open an issue](https://github.com/A-Piyas-04/athenyx-plugin/issues/new/choose) with what it printed.
 
 ## Limits
 

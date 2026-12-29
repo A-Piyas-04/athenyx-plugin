@@ -13,6 +13,7 @@
 - Files outside the project could be listed through a linked folder.
 - A very short quote such as `}` counted as evidence.
 - A recorded decision could point at a different option after a later review.
+- A path you typed was ignored when the project was opened through a linked folder or a Windows short name (`JOHNDO~1`).
 - On Windows, a report in a folder with `&` in its name did not open.
 
 ### Added
@@ -21,6 +22,7 @@
 - `--path` and `.athenyxignore`: choose what gets reviewed.
 - `/athenyx show`, and `/athenyx export` to Markdown, SARIF or JSON.
 - `uninstall`, and project installs you can commit for your team.
+- `install copilot` uses Copilot's own folders (`~/.copilot/skills`, `.github/skills`), and `install windsurf` is new.
 - About 20 new checks, including Python, Java, C#, Go, Ruby, PHP, Rust and GitHub Actions workflows. Stack and test detection for the same languages.
 - `--text-file`, so questions with quotes or `$` never pass through a shell.
 

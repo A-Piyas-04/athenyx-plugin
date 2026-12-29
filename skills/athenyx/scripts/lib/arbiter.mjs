@@ -78,23 +78,26 @@ export function locateQuote(lines, startLine, endLine, quote) {
   return null;
 }
 
+/** Repo-relative form of an absolute path ('' is the root itself), or null when it is outside the repo. */
+export function insideRepo(root, abs) {
+  const real = (x) => {
+    try {
+      return realpathSync.native(x);
+    } catch {
+      return resolve(x);
+    }
+  };
+  // The second try uses real names: macOS reports /tmp as /private/tmp, and Windows has short names such as JOHNDO~1.
+  for (const rel of [relative(resolve(root), resolve(abs)), relative(real(root), real(abs))]) if (!rel.startsWith('..') && !isAbsolute(rel)) return normPath(rel);
+  return null;
+}
+
 /** Repo-relative path from what the agent wrote (relative, absolute inside the repo, or "./x"). */
 export function toRepoPath(root, raw) {
   let p = String(raw ?? '').trim();
   if (!p) return '';
   if (process.platform === 'win32') p = p.replace(/^\/([A-Za-z])\//, '$1:/'); // Git Bash writes C:\x as /c/x
-  if (isAbsolute(p) || /^[A-Za-z]:[\\/]/.test(p)) {
-    const real = (x) => {
-      try {
-        return realpathSync(x);
-      } catch {
-        return resolve(x);
-      }
-    };
-    // Second try with links resolved: macOS reports /tmp as /private/tmp.
-    for (const rel of [relative(resolve(root), resolve(p)), relative(real(root), real(p))]) if (!rel.startsWith('..') && !isAbsolute(rel)) return normPath(rel);
-    return '';
-  }
+  if (isAbsolute(p) || /^[A-Za-z]:[\\/]/.test(p)) return insideRepo(root, p) ?? '';
   return normPath(p);
 }
 

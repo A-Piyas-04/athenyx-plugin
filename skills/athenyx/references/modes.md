@@ -34,7 +34,7 @@ An unknown option or value is an error, not a guess.
 | `status ATX-001 accepted "why"` | `open`, `in-progress`, `accepted` (risk), `dismissed` (false positive), `resolved` (manual: shown as "resolved by you, not verified"). A note is required for the last three |
 | `export md\|sarif\|json [--out <file>\|-]` | Open findings for a pull request, for code scanning, or for a script. Default file: `athenyx-reports/athenyx-findings.*` |
 | `report [--open]` | Re-renders the latest review with the current ledger into a new file |
-| `install` / `uninstall <claude\|agents\|antigravity\|gemini\|all>` | Copies the skill where your AI tool looks, or removes that copy (`--project`, `--path <dir>`, `--dry-run`) |
+| `install` / `uninstall <claude\|codex\|cursor\|copilot\|windsurf\|antigravity\|gemini\|all>` | Copies the skill where your AI tool looks, or removes that copy (`--project`, `--path <dir>`, `--dry-run`) |
 | `doctor` | Checks Node, git, write access, the template and installed copies |
 
 ## Files

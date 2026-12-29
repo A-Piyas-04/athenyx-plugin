@@ -17,9 +17,9 @@
 // The AI never writes HTML and never decides what is evidence: this CLI picks what to read,
 // verifies every quote against the real file, and renders the report.
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deriveStance, dedupeFindings, sortAndCap, validateFindings, STANCE_LABEL, text as safeText } from './lib/arbiter.mjs';
+import { deriveStance, dedupeFindings, insideRepo, sortAndCap, validateFindings, STANCE_LABEL, text as safeText } from './lib/arbiter.mjs';
 import { exportFindings } from './lib/export.mjs';
 import { classifyPath, createReader, listFiles, MAX_SCANNED_FILES, isTestPath } from './lib/files.mjs';
 import { commitExists, defaultBase, diffSince, forkPoint, gitInfo, hunkRanges, isAncestor, repoRoot, splitPatch } from './lib/git.mjs';
@@ -109,10 +109,7 @@ function parseMode() {
 
 /** Folders or files to limit the review to: --path a,b, or "health src/api" typed as plain words. */
 function parseScope(root, mode, text) {
-  const inRepo = (p) => {
-    const rel = normPath(relative(root, resolve(process.cwd(), p)));
-    return rel.startsWith('..') || /^[A-Za-z]:/.test(rel) ? null : rel;
-  };
+  const inRepo = (p) => insideRepo(root, resolve(process.cwd(), p));
   if (flags.path) {
     const scope = String(flags.path).split(',').map((p) => p.trim()).filter(Boolean).map((p) => {
       const rel = [inRepo(p), normPath(p)].find((x) => x !== null && existsSync(join(root, x)));

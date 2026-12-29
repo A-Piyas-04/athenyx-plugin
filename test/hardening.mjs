@@ -107,6 +107,27 @@ test('--path, a typed path and .athenyxignore limit the review', () => {
   assert.ok(planned.includes('lib/split.ts') && !planned.includes('lib/payments.ts'));
 });
 
+test('a typed path counts when the project is reached under another name', () => {
+  // A linked folder, or a Windows short name such as RUNNER~1: git reports one name and the shell uses the other.
+  const dir = project();
+  const others = [];
+  const link = join(tempDir(), 'link');
+  try {
+    symlinkSync(dir, link, 'junction');
+    others.push(link);
+  } catch {}
+  if (process.platform === 'win32') {
+    const short = spawnSync('cmd', ['/d', '/c', `for %I in ("${dir}") do @echo %~sI`], { encoding: 'utf8', windowsVerbatimArguments: true }).stdout.trim();
+    if (short && short !== dir) others.push(short);
+  }
+  for (const cwd of others) {
+    cli(cwd, 'scan', 'health', 'lib/split.ts');
+    assert.deepEqual(session(dir).scope, ['lib/split.ts'], cwd);
+    cli(cwd, 'scan', 'health', '--path', join(cwd, 'app', 'api'));
+    assert.deepEqual(session(dir).scope, ['app/api'], cwd);
+  }
+}, { git: true });
+
 test('.athenyxignore follows gitignore rules', () => {
   const ignored = parseIgnore('legacy/\n*.gen.ts\n/docs\n!docs/api.md\n# comment\n\na/**/z.js');
   for (const p of ['legacy/x.ts', 'src/legacy/x.ts', 'src/a.gen.ts', 'docs/x.md', 'a/b/c/z.js', 'a/z.js']) assert.ok(ignored(p), p);
@@ -278,6 +299,21 @@ test('a project install is portable, survives re-installing from itself, and uni
   assert.match(cli(dir, 'doctor').out, new RegExp(`installed skill ${VERSION.replaceAll('.', '\\.')}`));
   cli(dir, 'uninstall', 'claude', '--project');
   assert.ok(!existsSync(claude) && existsSync(agents));
+});
+
+test('each tool gets its own folder: Copilot in .github, Cursor, Codex and Windsurf in .agents', () => {
+  const dir = project();
+  cli(dir, 'install', 'copilot', '--project');
+  const skill = readFileSync(join(dir, '.github/skills/athenyx/SKILL.md'), 'utf8');
+  assert.match(skill, /\.github\/skills\/athenyx\/scripts\/athenyx\.mjs/);
+  assert.doesNotMatch(skill, /CLAUDE_SKILL_DIR/);
+  for (const tool of ['cursor', 'codex', 'windsurf']) {
+    assert.match(cli(dir, 'install', tool, '--project', '--dry-run').out, /\.agents[\\/]skills[\\/]athenyx/, tool);
+  }
+  cli(dir, 'scan');
+  assert.ok(!session(dir).plan.some((p) => p.path.includes('skills/athenyx')), 'its own copy is not reviewed');
+  cli(dir, 'uninstall', 'copilot', '--project');
+  assert.ok(!existsSync(join(dir, '.github/skills/athenyx')));
 });
 
 test("install and uninstall leave someone else's folder alone", () => {
