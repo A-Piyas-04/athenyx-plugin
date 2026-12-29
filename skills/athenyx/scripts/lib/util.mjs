@@ -2,7 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 /** Repo-relative POSIX path without "./" or trailing "/". */
 export function normPath(p) {

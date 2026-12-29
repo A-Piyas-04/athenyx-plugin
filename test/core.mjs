@@ -17,7 +17,7 @@ test('scan seats the right lenses, plans the seeded files, and never reads secre
   const dir = project();
   const { code, out } = cli(dir, 'scan');
   assert.equal(code, 0, out);
-  for (const lens of ['security', 'data_integrity', 'reliability']) assert.match(out, new RegExp(`Board seated[^\\n]*${lens}`));
+  for (const lens of ['security', 'data_integrity', 'reliability']) assert.match(out, new RegExp(`Team seated[^\\n]*${lens}`));
   for (const file of ['lib/split.ts', 'app/api/expenses/[id]/route.ts', 'lib/payments.ts', 'prisma/schema.prisma']) assert.ok(out.includes(file), `plan should include ${file}`);
   assert.match(out, /ownership not checked nearby/);
   assert.match(out, /Floating-point arithmetic on money/);
@@ -140,7 +140,7 @@ test('release: code caps the verdict over the agent', () => {
   writeFindings(dir, healthFindings());
   cli(dir, 'build', '--accept');
   const brief = cli(dir, 'scan', 'release');
-  assert.match(brief.out, /Board seated \(3\): devops[^\n]*quality[^\n]*security/);
+  assert.match(brief.out, /Team seated \(3\): devops[^\n]*quality[^\n]*security/);
   writeFindings(dir, { summary: 's', verdict: 'GO', conditions: ['Rotate the key'], specialists: [], findings: [] });
   const out = cli(dir, 'build').out;
   assert.match(out, /Release verdict \(advisory\): NO GO \(capped from GO by the rules\)/);

@@ -1,6 +1,6 @@
 <p align="center"><img src=".claude-plugin/icon.png" width="84" alt=""></p>
 <h1 align="center">Athenyx</h1>
-<p align="center"><b>Code review for your whole project, inside the AI tool you already use.</b></p>
+<p align="center"><b>A team of eleven engineers that reviews your whole project, inside the AI tool you already use.</b></p>
 <p align="center">
   <a href="https://github.com/A-Piyas-04/athenyx-plugin/actions/workflows/test.yml"><img src="https://github.com/A-Piyas-04/athenyx-plugin/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4a2805" alt="MIT license"></a>
@@ -8,13 +8,14 @@
   <img src="https://img.shields.io/badge/dependencies-none-157a45" alt="No dependencies">
 </p>
 <p align="center">
-  <a href="#install">Install</a> &nbsp; <a href="#your-first-review">First review</a> &nbsp; <a href="#commands">Commands</a> &nbsp; <a href="#the-report">The report</a> &nbsp; <a href="#how-it-works">How it works</a> &nbsp; <a href="#problems">Problems</a>
+  <a href="#install">Install</a> &nbsp; <a href="#your-first-review">First review</a> &nbsp; <a href="#commands">Commands</a> &nbsp; <a href="#the-team">The team</a> &nbsp; <a href="#the-report">The report</a> &nbsp; <a href="#how-it-works">How it works</a> &nbsp; <a href="#problems">Problems</a>
 </p>
 
 Type `/athenyx`. A few minutes later a report opens in your browser with the problems that matter most, the exact lines that prove them, and the ways to fix each one.
 
 ![The report's first page: a headline, a short summary, and one solid block per problem](docs/screenshots/overview.png)
 
+- **A specialist for every angle.** Security, data, reliability, testing, UX, DevOps and more. Each one works its own turn, keeps a log of what it checked, and signs its findings.
 - **Proof or it's dropped.** Every finding must quote your code. A program, not an AI, looks each quote up in your files and removes what it can't find.
 - **It reads a little, not everything.** Quick checks pick the risky lines first, so the AI reads those instead of your whole repository.
 - **It remembers.** Findings keep their number (`ATX-001`) from one review to the next. A fix only counts when the code really changed.
@@ -238,7 +239,7 @@ On a big project, point it at one part: `/athenyx health --path src/payments`. O
 |---|---|
 | `--path src/api,src/db` | Review only these folders or files |
 | `--depth quick`, `standard`, `deep` | Read about 900, 2,200 or 4,500 lines |
-| `--all` | Use all nine specialists. Otherwise it picks the three to five your code gives a reason for |
+| `--all` | Use all nine specialists. Otherwise Athenyx picks the three to five your code gives a reason for |
 | `--personas security,data` | Use exactly these specialists |
 | `--base main` | Compare with this branch or commit |
 
@@ -246,11 +247,35 @@ To keep files out of every review, list them in `.athenyxignore`, written like a
 
 </details>
 
+## The team
+
+| Member | Works on |
+|---|---|
+| **Architecture Skeptic** | Boundaries, layers, coupling, more design than the project needs |
+| **Security Adversary** | Who may do what, injection, secrets, unsafe defaults |
+| **Data Integrity Auditor** | Schemas, transactions, race conditions, money and rounding |
+| **Reliability & Performance Engineer** | Timeouts, retries, slow queries, recovery from errors |
+| **Quality & Testing Critic** | Correct logic, edge cases, missing tests |
+| **Product & UX Guardian** | User flows, error and empty states, accessibility |
+| **DevOps & Operations Auditor** | CI, settings, deploys, rollback, logging |
+| **Algorithm & Data Structure Specialist** | Correctness and speed at realistic sizes |
+| **Code Quality & Maintainability Engineer** | Duplication, mixed responsibilities, code that is hard to change |
+| **AI/ML Systems Auditor** | Prompt injection, unchecked model output, cost. Joins when the project uses AI |
+| **Evidence Arbiter** | Checks every quote against your files. It's a program, not an AI |
+
+A normal review picks the three to five specialists your code gives a reason for. `/athenyx health --all` brings in everyone.
+
+The report has a page for each member: its verdict, every check it made with the line of code behind it, and the findings it raised.
+
+![The Security Adversary's page: its verdict, then each check with the exact line of code and a link to the finding](docs/screenshots/team.png)
+
+The specialists are roles, not separate AIs. Your AI tool reads the code once, then works as one specialist at a time, each with its own checklist and log. That gives you every angle without paying for the same code nine times.
+
 ## The report
 
 Each review writes one HTML file to `athenyx-reports/`. It opens in any browser, works offline and loads nothing from the internet. Open a finding and it takes you from the problem, to the fix, to checking that it worked:
 
-![One finding, on its Fix tab: two ways to fix it, with the good and the costs of the recommended one](docs/screenshots/finding.png)
+![One finding, on its Fix tab: two ways to fix it, with a sketch of the change and what is good and bad about it](docs/screenshots/finding.png)
 
 **Copy a prompt for this fix** gives you a ready instruction to paste into your AI tool. When it's done, `/athenyx recheck` reads the code again.
 
@@ -258,20 +283,20 @@ A release review shows the verdict, and lets you tick what you plan to fix to se
 
 ![A release review: a red No-Go block, and a checklist of what would change the verdict](docs/screenshots/release.png)
 
-There is a [sample set of reports](docs/sample) for the small app in `test/fixture`. Download the folder and open `index.html`.
+There is a [sample set of reports](docs/sample) for a made-up food delivery app. Download the folder and open `index.html`.
 
 ## How it works
 
 ```
 /athenyx
   1. scan     a small program maps the project, marks risky lines, and writes a short reading list
-  2. review   the AI reads only those lines, through up to nine checklists: security, data, testing, …
+  2. review   the AI reads only those lines, as one specialist at a time: security, data, testing, …
   3. build    the program checks every quote against your files, then writes the report
 ```
 
-The specialists are checklists that one AI applies in a single read, not nine separate AIs. [How Athenyx works, in plain words](docs/how-it-works.md) explains every step, with pictures.
+[How Athenyx works, in plain words](docs/how-it-works.md) explains every step, with pictures.
 
-**Cost.** It uses the AI plan you already have. A quick review of a 22-file app took 2 minutes in Claude Code, with about 51,000 tokens read and 12,000 written. A standard one took about 5 minutes, with 63,000 and 32,000. The bigger the project, the more this saves, because the amount it reads is capped.
+**Cost.** It uses the AI plan you already have. A standard review of a 15-file app, with five specialists, took 3 minutes in Claude Code, with about 56,000 tokens read and 20,000 written. `--depth quick` uses less, `--all` more. The bigger the project, the more this saves, because the amount it reads is capped.
 
 ## Privacy
 

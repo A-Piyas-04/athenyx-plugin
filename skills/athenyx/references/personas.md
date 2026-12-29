@@ -1,6 +1,6 @@
-# The Athenyx review board
+# The Athenyx review team
 
-Nine core specialists, one conditional specialist and the Evidence Arbiter. In this plugin the specialists are **lenses one agent applies in a single pass**, not separate agents, so seating more of them costs little; reading more code is what costs tokens.
+Eleven members: nine core specialists, one conditional specialist and the Evidence Arbiter. One AI reads the code once, then **works as one specialist at a time**: its own focus, its own assigned signals, its own log of checks, its own findings and verdict. They are not separate AI processes, so seating more of them costs little; reading more code is what costs tokens.
 
 | Key | Specialist | Looks at | Does not flag |
 |---|---|---|---|

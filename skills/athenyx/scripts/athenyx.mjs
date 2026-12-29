@@ -33,6 +33,7 @@ import { ALL_PERSONAS, ARBITER, CORE, MODES, MODE_ALIASES, PERSONAS, RULES, reso
 import { redactSecrets } from './lib/redact.mjs';
 import { applyVerdictCaps, RELEASE_DISCLAIMER } from './lib/release.mjs';
 import { displayPath, openInBrowser, reportFileName, writeIndex, writeReport } from './lib/render.mjs';
+import { codeAround, redactedLines, signalsFor, specialistWork } from './lib/team.mjs';
 import { buildReadingPlan, formatRanges, keywordsFrom, selectPersonas } from './lib/route.mjs';
 import { AthenyxError, CONFIDENCE_ORDER, SEVERITIES, SEVERITY_ORDER, VERSION, asArray, clip, fileStamp, normPath, normalizeCode, parseArgs, readJson, toEnum, writeJson } from './lib/util.mjs';
 
@@ -293,7 +294,7 @@ function printBrief(s, { diff, map, allFiles, excluded, prior, recheckTargets })
   say(`Stack: ${map.stack.join(', ') || 'unknown'} · tests: ${plural(map.testFiles.length, 'file')} · CI: ${map.ciFiles.length ? map.ciFiles.join(', ') : 'none'}`);
   if (s.scope.length) say(`Scope: only ${s.scope.join(', ')}`);
   say(`Depth: ${s.depth} · reading budget ≈ ${s.budget} lines · planned ${s.plannedLines}`);
-  say(`Board seated (${s.seated.length}): ${s.seated.map((x) => `${x.key} = ${PERSONAS[x.key].name}`).join(' · ')}`);
+  say(`Team seated (${s.seated.length}): ${s.seated.map((x) => `${x.key} = ${PERSONAS[x.key].name}`).join(' · ')}`);
   if (notSeated.length) say(`Not seated: ${notSeated.join(', ')} (add with --all or --personas)`);
   if (s.text) {
     say('');
@@ -335,11 +336,17 @@ function printBrief(s, { diff, map, allFiles, excluded, prior, recheckTargets })
   if (s.projectSignals.length) say(`Project-level signals: ${s.projectSignals.map((p) => `${p.label} (${p.persona})`).join(' · ')}`);
   say('Hotspots are reasons to LOOK, not findings. Confirm or discard each one from the code.');
   say('');
-  say('LENSES — apply every one of them to everything you read, in one pass:');
+  say('THE TEAM — read the code once, then work as one specialist at a time, in this order:');
   for (const { key } of s.seated) {
     say(`[${key}] ${PERSONAS[key].name}`);
     for (const line of PERSONAS[key].brief.split('\n')) say(`  ${line}`);
+    const { list, total } = signalsFor(key, s);
+    if (list.length) say(`  Assigned signals: ${list.slice(0, 8).map((x) => `${x.path ? `${x.path}:${x.line} ` : ''}${x.label}`).join(' | ')}${total > 8 ? ` | +${total - 8} more` : ''}`);
   }
+  say('How each specialist works: go back over the code with ONLY its focus in mind. Start with its assigned signals, then ask what else it would ask.');
+  say('Log 3-6 "checks": each a question it put to this code, the answer, and the line that shows it. Include what turned out fine; that is half the value to the developer.');
+  say('Word each question so that "yes" means fine ("Are secrets kept out of the code?"). For an ISSUE, give the same line as the evidence of its finding.');
+  say('Log only what you really checked. Then write its findings, then its statement. Finish one specialist before starting the next.');
   if (prior.length) {
     say('');
     say('PRIOR FINDINGS in these files — set "existingId" when you see the same issue:');
@@ -354,24 +361,29 @@ function printBrief(s, { diff, map, allFiles, excluded, prior, recheckTargets })
   say('');
   say('OUTPUT — write .athenyx/findings.json (plain JSON, UTF-8):');
   say(`{
-  "summary": "2-4 sentences: the board's overall view",
+  "specialists": [ {
+    "persona": "${s.seated[0]?.key ?? 'quality'}",
+    "checks": [ { "check": "Does every order route check the owner?", "result": "OK | ISSUE | UNSURE", "note": "what the code shows, one sentence", "path": "src/x.ts", "line": 12 } ],
+    "findings": [ {
+      "existingId": null,
+      "title": "at most 100 characters",
+      "evidence": [ { "path": "src/x.ts", "startLine": 12, "endLine": 13, "symbol": "functionName or null", "quote": "1-3 lines copied exactly" } ],
+      "observation": "what is wrong and how it happens, referring to the cited code", "impact": "practical consequence",
+      "classification": "VERIFIED_DEFECT | POTENTIAL_RISK | DESIGN_CONCERN",
+      "severity": "CRITICAL | HIGH | MEDIUM | LOW | INFO", "confidence": "HIGH | MEDIUM | LOW",
+      "userPremise": null,
+      "options": [ { "title": "…", "description": "…", "pros": ["…"], "cons": ["…"], "effort": "SMALL | MEDIUM | LARGE", "code": "recommended option only: a sketch of the change, at most 15 lines, or null" } ],
+      "recommendation": { "optionIndex": 0, "rationale": "why this option here" },
+      "verification": "concrete steps to confirm the fix worked"
+    } ],
+    "statement": "2-3 sentences in this specialist's own voice: its verdict and the reason"
+  } ],
+  "summary": "2-4 sentences: the team's overall view, written last",
   "answer": ${MODES[s.mode].answer ? '"markdown answer (required for this mode)"' : 'null'},${MODES[s.mode].verdict ? '\n  "verdict": "GO | CONDITIONAL_GO | NO_GO",\n  "conditions": ["what must happen before shipping"],' : ''}
-  "specialists": [ { "persona": "${s.seated[0]?.key ?? 'quality'}", "statement": "2-3 sentences in this lens's own voice", "noSignificantIssues": false } ],
-  "findings": [ {
-    "persona": "${s.seated[0]?.key ?? 'quality'}", "existingId": null,
-    "title": "at most 100 characters",
-    "evidence": [ { "path": "src/x.ts", "startLine": 12, "endLine": 13, "symbol": "functionName or null", "quote": "1-3 lines copied exactly" } ],
-    "observation": "what is wrong, referring to the cited code", "impact": "practical consequence",
-    "classification": "VERIFIED_DEFECT | POTENTIAL_RISK | DESIGN_CONCERN",
-    "severity": "CRITICAL | HIGH | MEDIUM | LOW | INFO", "confidence": "HIGH | MEDIUM | LOW",
-    "userPremise": null,
-    "options": [ { "title": "…", "description": "…", "pros": ["…"], "cons": ["…"], "effort": "SMALL | MEDIUM | LARGE" } ],
-    "recommendation": { "optionIndex": 0, "rationale": "why this option here" },
-    "verification": "concrete steps to confirm the fix worked"
-  } ],${s.mode === 'recheck' ? '\n  "rechecks": [ { "id": "ATX-001", "result": "RESOLVED | STILL_PRESENT | PARTIALLY_RESOLVED | UNVERIFIABLE", "reasoning": "…", "evidence": [ { "path": "…", "startLine": 1, "endLine": 1, "quote": "…" } ] } ],' : ''}
+${s.mode === 'recheck' ? '\n  "rechecks": [ { "id": "ATX-001", "result": "RESOLVED | STILL_PRESENT | PARTIALLY_RESOLVED | UNVERIFIABLE", "reasoning": "…", "evidence": [ { "path": "…", "startLine": 1, "endLine": 1, "quote": "…" } ] } ],' : ''}
   "limitations": ["what you could not see or check"]
 }`);
-  say('One "specialists" entry per seated lens (all of them, even when they find nothing).');
+  say('One "specialists" entry per seated specialist, in the order above, even when it finds nothing (then "findings": []).');
   say('');
   say(`NEXT: ${CLI_CMD} build --open`);
   console.log(out.join('\n'));
@@ -382,6 +394,15 @@ function printBrief(s, { diff, map, allFiles, excluded, prior, recheckTargets })
 // ---------------------------------------------------------------------------
 
 const redactDeep = (v) => (typeof v === 'string' ? redactSecrets(v).text : Array.isArray(v) ? v.map(redactDeep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redactDeep(x)])) : v);
+
+/** Why a specialist has no part in this review. */
+function whyAbsent(key, session) {
+  if (key === 'ai_ml' && !session.map.usesAI) return 'The project uses no AI libraries.';
+  if (session.mode === 'recheck') return 'It raised none of the findings being checked again.';
+  if (session.seated.some((s) => s.reason === 'chosen by you')) return 'You chose the team for this review.';
+  const n = session.hotspots.filter((h) => h.persona === key).length;
+  return n > 0 ? `${plural(n, 'signal')} in its area, but others had stronger ones.` : 'Nothing in the code or the request called for it.';
+}
 
 function build() {
   const { root, stateDir, reportsDir } = locate();
@@ -407,7 +428,9 @@ function build() {
   const seated = session.seated.map((s) => s.key);
   const knownIds = new Set(ledger.findings.map((f) => f.id));
 
-  const validated = validateFindings(asArray(input.findings), { mode: session.mode, seated, ...ctx, knownIds });
+  // Each specialist brings its own findings. A flat "findings" list, the older format, is still accepted.
+  const proposed = [...asArray(input.findings), ...asArray(input.specialists).flatMap((s) => asArray(s?.findings).map((f) => ({ ...f, persona: s.persona })))];
+  const validated = validateFindings(proposed, { mode: session.mode, seated, ...ctx, knownIds });
   const deduped = dedupeFindings(validated.findings);
   const max = session.depth === 'deep' || session.all ? 20 : 15;
   const { kept, omitted } = sortAndCap(deduped.findings, max);
@@ -450,19 +473,21 @@ function build() {
     const key = resolvePersonaList(s?.persona ?? '').personas[0];
     if (key) specialists.set(key, s);
   }
+  const linesOf = redactedLines(reader);
+  const known = [...stored, ...activeFindings(ledger).filter((f) => !stored.some((s) => s.id === f.id))];
   const ownerOf = (key) => stored.filter((f) => f.persona === key);
   const extraSeats = [...new Set(stored.map((f) => f.persona))].filter((k) => !seated.includes(k));
   const seats = [...ALL_PERSONAS, ARBITER].map((key) => {
     const info = PERSONAS[key];
     const seat = session.seated.find((s) => s.key === key);
     const isSeated = Boolean(seat) || extraSeats.includes(key);
-    const base = { key, name: info.name, short: info.short, focus: info.focus, kind: key === ARBITER ? 'support' : info.conditional ? 'conditional' : 'core' };
+    const base = { key, name: info.name, short: info.short, focus: info.focus, brief: info.brief ?? null, kind: key === ARBITER ? 'support' : info.conditional ? 'conditional' : 'core' };
     if (key === ARBITER) return { ...base, seated: true, stance: 'arbiter' };
-    if (!isSeated) return { ...base, seated: false, stance: 'absent' };
+    if (!isSeated) return { ...base, seated: false, stance: 'absent', reason: whyAbsent(key, session) };
     const own = ownerOf(key);
     // A lens whose finding was merged into another lens's finding still raised it: count it for the stance.
     // At the Release Gate a lens answers for everything still open in its area — that is what blocks shipping.
-    const pool = session.mode === 'release' ? [...stored, ...activeFindings(ledger).filter((f) => !stored.some((s) => s.id === f.id))] : stored;
+    const pool = session.mode === 'release' ? known : stored;
     const involved = pool.filter((f) => f.persona === key || f.alsoRaisedBy.includes(key));
     const st = validated.stats[key] ?? { raised: 0, unsupported: 0, citationsDropped: 0, overCap: 0 };
     const stance = deriveStance(involved);
@@ -480,11 +505,12 @@ function build() {
       unsupported: st.unsupported,
       citationsDropped: st.citationsDropped,
       kept: own.length,
-      findingIds: own.map((f) => f.id),
+      findingIds: involved.map((f) => f.id),
+      ...specialistWork(key, sp, { session, findings: known, root, linesOf }),
     };
   });
   const tally = {
-    proposed: asArray(input.findings).length,
+    proposed: proposed.length,
     unsupportedRemoved: Object.values(validated.stats).reduce((n, s) => n + s.unsupported, 0),
     citationsDropped: Object.values(validated.stats).reduce((n, s) => n + s.citationsDropped, 0),
     overCap: Object.values(validated.stats).reduce((n, s) => n + s.overCap, 0),
@@ -553,6 +579,7 @@ function build() {
     answer: MODES[session.mode].answer ? safeText(input.answer, 20000) || null : null,
     board: { seats, tally, agreements },
     findings: stored,
+    context: codeAround(known, linesOf),
     rechecks: rechecks.outcomes,
     notRaised,
     release,

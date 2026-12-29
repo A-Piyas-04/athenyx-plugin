@@ -31,7 +31,7 @@ This page explains what Athenyx is, what's inside it, how it reviews code, and w
 |---|---|
 | An assistant walks through first and marks rooms with a sticky note: "damp patch here", "old wiring there". | A small program (the **scanner**) runs quick checks and marks the lines of code that look risky. |
 | The expert inspector visits only the marked rooms, not every cupboard. | The **AI** reads only the marked lines, not the whole project. |
-| The inspector checks the house as an electrician, then a plumber, then a structural engineer. | The AI looks at the code through up to nine **specialist checklists**: security, data, testing and so on. |
+| The inspector checks the house as an electrician, then a plumber, then a structural engineer. | The AI works as up to nine **specialists**, one after another: security, data, testing and so on. |
 | A fact-checker makes sure every photo in the report was really taken in *this* house. | The **Evidence Arbiter** checks that every line of code the AI quotes really exists in your files, and throws out anything it can't find. |
 | You get a written report with the problems and repair quotes. | You get an **HTML report** (a page that opens in your browser) with problems, proof and fix options. |
 
@@ -91,6 +91,7 @@ Inside `scripts/lib/`, each file has one job:
 | `personas.mjs` | The nine specialist checklists and the rules the AI must follow. |
 | `arbiter.mjs` | The **Evidence Arbiter**: checks every quote against the real files. |
 | `redact.mjs` | Blanks out anything that looks like a password or API key before it's saved. |
+| `team.mjs` | Checks each specialist's log against the real files, and links each check to the finding it led to. |
 | `ledger.mjs` | The long-term memory: problems, their status, and your decisions. |
 | `release.mjs` | The fixed rules for the "should we ship?" verdict. |
 | `git.mjs` | Asks git (the version-history tool) what changed. Read-only. |
@@ -169,7 +170,7 @@ All of this is printed as a **brief**: a page of instructions for the AI with th
 Now the AI does the part that needs a brain:
 
 1. It reads **only** the listed line ranges.
-2. It looks at what it read through **every seated specialist's checklist, in one pass**.
+2. It works as **one seated specialist at a time**. Each one goes back over the code with only its own checklist, and logs what it checked.
 3. For each beep from Step ①, it decides: is this a real problem, or a false alarm? (`toFixed` on a price label is harmless. `toFixed` when splitting a bill is not.)
 4. It writes its findings into one file, `.athenyx/findings.json`.
 
@@ -227,8 +228,9 @@ The README talks about "nine specialist reviewers" and a "review board". It's ea
 ![Nine specialists, one AI](diagrams/specialists.svg)
 
 - Each **specialist** (also called a *persona* or *lens*) is a **short written checklist** in `scripts/lib/personas.mjs`. Each one has a name, what to look for, and, just as important, **what NOT to complain about**.
-- **One AI** reads the code **once** and applies every seated checklist at the same time, like one inspector who's trained as an electrician, a plumber and a builder.
-- **Why?** Reading code is what costs time and money. Nine AIs would mean nine re-reads of the same files. One read with nine checklists costs about the same as one read with one checklist.
+- **One AI** reads the code **once**, then works as **one specialist at a time**, like one inspector who walks through the house as an electrician, then again as a plumber, then as a builder.
+- Each specialist gets its own **signals** from the scan, keeps its own **log of checks** (including what turned out fine), and raises its own findings. The program checks that every line in the log exists, and copies the code from your file. You can read each log on the report's **Team** page.
+- **Why?** Reading code is what costs time and money. Nine AIs would mean nine re-reads of the same files. Taking turns over one read costs only the extra writing.
 - The **Evidence Arbiter** is listed as a member of the board, but it's **not an AI at all**. It's plain code (Step ③).
 
 Each specialist gets a **stance** in the report, based only on the findings that survived the Arbiter:
@@ -328,7 +330,7 @@ The AI suggests a verdict, but **fixed rules can only make it stricter**. An ope
 
 **What leaves your computer?** Athenyx itself makes **no internet requests**. The only data that leaves is what your AI tool already sends to its own AI: the brief and the lines the AI reads. Secret files are never opened, and password-like values are blanked out in the brief's diff, the report and the ledger.
 
-**What does it cost?** Nothing extra in money. It uses your existing AI subscription. In "AI usage" terms, a standard health check of a 22-file app in Claude Code took **about 5 minutes**, with about 63k tokens of context and 32k of output. A quick one took 2 minutes, with 51k and 12k. (A *token* is a small chunk of text, roughly ¾ of a word, and it's how AI usage is measured.) Just having the plugin installed adds about 160 tokens per session. To use less, try `--depth quick`, or `/athenyx changes` after the first full review.
+**What does it cost?** Nothing extra in money. It uses your existing AI subscription. In "AI usage" terms, a standard health check of a 15-file app in Claude Code, with five specialists, took **about 3 minutes**, with about 56,000 tokens read and 20,000 written. (A *token* is a small chunk of text, roughly ¾ of a word, and it's how AI usage is measured.) Just having the plugin installed adds about 160 tokens per session. To use less, try `--depth quick`, or `/athenyx changes` after the first full review. `--all` uses more.
 
 ---
 
@@ -368,7 +370,7 @@ Athenyx is careful, not perfect. Here's what to keep in mind:
 | **CLI** | "Command-line interface": a program you run by typing a command, here `node athenyx.mjs scan`. |
 | **Node.js** | The free engine that runs JavaScript programs outside a browser. Athenyx needs version 18 or newer. |
 | **Hotspot** | A line marked by a quick pattern check as "worth a look". A hint, not a finding. |
-| **Specialist / persona / lens** | One review checklist (security, data, testing…). One AI applies several at once. |
+| **Specialist / persona / lens** | One role on the team (security, data, testing…), with its own checklist. One AI works as each of them in turn. |
 | **Finding** | One problem the review reports, with proof, impact and fix options. Gets an id like ATX-001. |
 | **Evidence Arbiter** | Plain code that checks every quote against your real files and drops what it can't match. |
 | **Ledger** | Athenyx's memory file (`.athenyx/ledger.json`): all findings, their status and your decisions. |

@@ -6,17 +6,19 @@
   --ink:#24160a;--soft:#574c42;--link:#1c4f86;
   --gold:#f2d60d;--gold-edge:#ab9500;--on-gold:#2b1800;
   --critical-t:#b0121f;--high-t:#a03f00;--medium-t:#6b5600;--low-t:#245c91;--info-t:#525b67;--go-t:#12693a;
-  --floor-top:#fff;--floor-front:#c6cdd6;--floor-side:#a9b3bf;--foot:#d5dae1;
+  --hit:#fbf3bf;--floor-top:#fff;--floor-front:#c6cdd6;--floor-side:#a9b3bf;--foot:#d5dae1;
   --font:Lexend,"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",Arial,sans-serif;
   --mono:"Cascadia Mono","Cascadia Code","SF Mono",ui-monospace,Consolas,Menlo,monospace;
+  --ease:cubic-bezier(.22,.8,.28,1);
   color-scheme:light;
+  interpolate-size:allow-keywords;
 }
 :root[data-theme="dark"]{
   --paper:#191b1f;--surface:#2a2e35;--edge:#0b0c0e;--sunk:#121417;--rule:#373c45;
   --ink:#f3f0eb;--soft:#b9b2a9;--link:#9cc6f5;
   --gold:#f2d60d;--gold-edge:#857400;--on-gold:#2b1800;
   --critical-t:#ff929a;--high-t:#ffac72;--medium-t:#f3d64a;--low-t:#9ac8f5;--info-t:#b9c1cc;--go-t:#6fdaa1;
-  --floor-top:#3b414b;--floor-front:#2b2f37;--floor-side:#212429;--foot:#2f343c;
+  --hit:#46401d;--floor-top:#3b414b;--floor-front:#2b2f37;--floor-side:#212429;--foot:#2f343c;
   color-scheme:dark;
 }
 .c-CRITICAL{--top:#f0545e;--front:#d1242f;--side:#9a1420}
@@ -52,7 +54,7 @@ h1:focus{outline:none}
 
 /* a physical key: it sits on its edge and goes down when pressed */
 .key{--d:5px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);
-  box-shadow:0 var(--d) 0 var(--edge);margin-bottom:var(--d);font-weight:500;font-size:16px;line-height:1.25;text-decoration:none;cursor:pointer;transition:transform .08s,box-shadow .08s}
+  box-shadow:0 var(--d) 0 var(--edge);margin-bottom:var(--d);font-weight:500;font-size:16px;line-height:1.25;text-decoration:none;cursor:pointer;transition:transform .16s var(--ease),box-shadow .16s var(--ease),background-color .24s var(--ease),color .24s var(--ease)}
 .key:hover{transform:translateY(1px);box-shadow:0 calc(var(--d) - 1px) 0 var(--edge)}
 .key:active,.key.on{transform:translateY(calc(var(--d) - 1px));box-shadow:0 1px 0 var(--edge)}
 .key.gold,.key.on{background:var(--gold);color:var(--on-gold);--edge:var(--gold-edge)}
@@ -65,4 +67,21 @@ h1:focus{outline:none}
 .brand svg{flex:none}
 .brand .proj{font-weight:400;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:900px){.wrap{padding:0 20px}body{font-size:16px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Motion. A page or tab slides in from the side it lies on, the gold key glides to its new place, folds open.
+   Browsers without view transitions get the same slide from script; reduced motion switches everything off. */
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+@keyframes slide-in{from{opacity:0;transform:translateX(calc(var(--dir,1)*36px))}}
+@keyframes slide-out{to{opacity:0;transform:translateX(calc(var(--dir,1)*-24px))}}
+#app.first{animation:arrive .5s var(--ease) both}
+@view-transition{navigation:auto}
+::view-transition{background:var(--paper);pointer-events:none}
+::view-transition-group(*){animation-duration:.38s;animation-timing-function:var(--ease)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
+details::details-content{height:0;opacity:0;overflow:clip;overflow-clip-margin:14px;transition:height .34s var(--ease),opacity .26s ease,content-visibility .34s allow-discrete}
+details[open]::details-content{height:auto;opacity:1}
+@supports not selector(::details-content){details[open]>:not(summary){animation:arrive .32s var(--ease) both}}
+@media (prefers-reduced-motion:reduce){
+  *,::details-content{animation:none!important;transition:none!important}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}

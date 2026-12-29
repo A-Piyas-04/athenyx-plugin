@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 — 2026-12-29
+
+### Added
+
+- **The team is in the report.** A Team page for all eleven members: who worked, why, what each one checked line by line, what it raised, and who sat out. Every finding names who found it.
+- More depth for developers: the code around each quote, severity and confidence at a glance, and a sketch of the recommended change.
+- Pages, tabs and folds now move smoothly. Systems set to reduce motion stay still.
+
+### Changed
+
+- Specialists now work one at a time, each with its own assigned signals, log, findings and verdict, instead of sharing one pass. The code is still read once.
+- `build` checks the lines in each log and copies them from your files.
+
 ## 1.1.0 — 2026-12-29
 
 ### Fixed

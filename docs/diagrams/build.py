@@ -244,7 +244,7 @@ def specialists():
         x, y = 30 + (i % 5) * 232, 124 + (i // 5) * 84
         p.block(x, y, 200, 54, "white" if i < 9 else "grey", name, head_size=20, depth=11, align="middle", pad=8, mid=True)
     p.arrow([(600, 290), (600, 350)], "gold", t=24, head=30, depth=9)
-    p.block(400, 362, 400, 128, "gold", "One AI", ["reads the code once, with every seated checklist in hand"], depth=18, align="middle", head_size=34, raised=4, size=20, mid=True)
+    p.block(400, 362, 400, 128, "gold", "One AI", ["reads the code once, then works as one specialist at a time"], depth=18, align="middle", head_size=34, raised=4, size=20, mid=True)
     p.arrow([(600, 516), (600, 566)], "gold", t=24, head=30, depth=9)
     p.block(450, 578, 300, 88, "umber", "One list", ["each finding has one owner"], depth=14, align="middle", mid=True, head_size=24)
     p.block(30, 362, 326, 304, "white", "Example: Security", ["*Looks for", "Does the code check that you own the thing you are changing?", "*Does not flag", "Theory with no way in for an attacker."], head_size=23, size=18)

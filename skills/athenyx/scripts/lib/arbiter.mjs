@@ -213,6 +213,7 @@ export function validateFindings(raw, { mode, seated, root, reader, sha, knownId
         pros: list(o.pros),
         cons: list(o.cons),
         effort: toEnum(o.effort, ['SMALL', 'MEDIUM', 'LARGE'], null),
+        code: redactSecrets(o.code ?? '').text.replace(/^\s*\n/, '').trimEnd().slice(0, 2000) || null, // keeps its indentation
       }));
       const rec = f.recommendation && typeof f.recommendation === 'object' ? f.recommendation : {};
       const idx = asInt(rec.optionIndex);

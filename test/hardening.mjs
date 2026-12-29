@@ -10,7 +10,7 @@ import { buildProjectMap } from '../skills/athenyx/scripts/lib/map.mjs';
 import { redactSecrets } from '../skills/athenyx/scripts/lib/redact.mjs';
 import { openCommand } from '../skills/athenyx/scripts/lib/render.mjs';
 import { VERSION } from '../skills/athenyx/scripts/lib/util.mjs';
-import { cli, commitAll, FAKE_SECRET, gitIn, healthFindings, ledger, project, reports, ROOT, tempDir, test, writeFindings } from './helpers.mjs';
+import { cli, commitAll, DELETE_QUOTE as DELETE_LINE, FAKE_SECRET, gitIn, healthFindings, ledger, project, reports, ROOT, tempDir, test, writeFindings } from './helpers.mjs';
 
 /** A project with one finished review. */
 function reviewed(options) {
@@ -176,6 +176,45 @@ test('other languages: stack, tests and risky lines are found', () => {
   assert.ok(glued.includes('src/glued.php') && !glued.includes('src/safe.ts'), glued.join());
   for (const p of ['src/test/java/com/x/OwnerTests.java', 'pkg/a_test.go', 'spec/user_spec.rb', 'App.Tests/CartTests.cs']) assert.ok(isTestPath(p), p);
   assert.ok(!isTestPath('src/latest.ts'));
+});
+
+// ---------- the team ----------
+
+test('each specialist works on its own signals, and its log is checked against the code', () => {
+  const dir = project();
+  const { out } = cli(dir, 'scan', 'health', '--personas', 'security,data,devops');
+  assert.match(out, /one specialist at a time/);
+  assert.match(out, /\[security\][\s\S]*?Assigned signals: [^\n]*route\.ts:29/);
+  const all = healthFindings().findings;
+  const [del] = all;
+  writeFindings(dir, {
+    summary: 's',
+    specialists: [
+      { persona: 'security', statement: 'Ownership is missing.', findings: [{ ...del, persona: undefined }], checks: [
+        { check: 'Does delete check the owner?', result: 'ISSUE', note: 'No.', path: 'app/api/expenses/[id]/route.ts', line: 29 },
+        { check: 'Is the session checked?', result: 'OK', note: 'Yes.', path: 'lib/auth.ts', line: 11 },
+        { check: 'Is there an admin page?', result: 'ISSUE', note: 'Made up.', path: 'lib/nope.ts', line: 3 },
+        { check: 'Is the key safe?', result: 'UNSURE', note: `It is "${FAKE_SECRET}".`, path: '.env', line: 1 },
+      ] },
+      { persona: 'devops', statement: 'Fine.', findings: [], checks: [] },
+    ],
+  });
+  const built = cli(dir, 'build');
+  assert.equal(built.code, 0, built.out);
+  const runs = join(dir, '.athenyx', 'runs');
+  const data = JSON.parse(readFileSync(join(runs, readdirSync(runs).find((f) => !f.includes('findings'))), 'utf8'));
+  const seat = (k) => data.board.seats.find((s) => s.key === k);
+  assert.equal(data.findings[0].persona, 'security', 'a finding belongs to the specialist it is written under');
+  const [owner, session, invented, secret] = seat('security').checks;
+  assert.deepEqual([owner.result, owner.findingId, owner.code], ['ISSUE', 'ATX-001', DELETE_LINE]);
+  assert.ok(session.result === 'OK' && session.code.includes('findUnique'));
+  assert.deepEqual([invented.result, invented.path, invented.code], ['NOTED', null, null]);
+  assert.ok(secret.path === null && !secret.note.includes(FAKE_SECRET));
+  assert.ok(seat('security').signals.some((s) => s.findingId === 'ATX-001'));
+  assert.ok(seat('data_integrity').seated && seat('data_integrity').checks.length === 0);
+  assert.match(seat('ai_ml').reason, /no AI libraries/);
+  const around = data.context['app/api/expenses/[id]/route.ts:29-29'];
+  assert.ok(around.from === 25 && around.lines[4].trim() === DELETE_LINE && around.lines[4].startsWith(' '));
 });
 
 // ---------- the Arbiter ----------
